@@ -94,6 +94,15 @@ textarea {
   z-index: 2;
 }
 
+.bento > *,
+.calc-v2 > *,
+.contact-v2 > *,
+.hero-dock > *,
+.steps-v2 > *,
+.faq-v2 > * {
+  min-width: 0;
+}
+
 /* Reveal */
 [data-reveal] {
   opacity: 0;
@@ -704,25 +713,26 @@ textarea {
 
 .ba-tag {
   position: absolute;
-  bottom: 20px;
-  padding: 8px 16px;
+  top: 16px;
+  padding: 7px 14px;
   border-radius: var(--r-pill);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   backdrop-filter: blur(14px);
   pointer-events: none;
+  z-index: 4;
 }
 
 .ba-tag--left {
-  left: 20px;
+  left: 16px;
   background: rgba(10, 12, 16, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .ba-tag--right {
-  right: 20px;
+  right: 16px;
   background: rgba(16, 48, 38, 0.78);
   color: var(--accent);
   border: 1px solid rgba(167, 243, 208, 0.4);
@@ -1300,23 +1310,91 @@ textarea {
 }
 
 @media (max-width: 640px) {
+  .wrap {
+    padding: 0 16px;
+  }
+
   .sec {
-    padding: 72px 0;
+    padding: 64px 0;
   }
 
   .hero-v2 {
-    padding: 112px 0 32px;
+    padding: 108px 0 32px;
   }
 
   .steps-v2,
   .tab-panel.is-active,
-  .pills {
+  .pills,
+  .pills--2 {
     grid-template-columns: 1fr;
   }
 
   .glass-box,
   .bento-card {
-    padding: 24px;
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  /* Fix tabs bar on mobile: crisp vertical stacked card */
+  .tabs-bar {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border-radius: 14px;
+    padding: 6px;
+    gap: 6px;
+    margin-top: 12px;
+    margin-bottom: 18px;
+  }
+
+  .tab-btn {
+    width: 100%;
+    text-align: center;
+    border-radius: 10px;
+    padding: 11px 14px;
+  }
+
+  /* Fix calculator controls on narrow screens */
+  .range-row {
+    gap: 12px;
+  }
+
+  .num-pill {
+    width: 92px;
+    padding: 8px 10px;
+    flex-shrink: 0;
+  }
+
+  .opt-row {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+
+  /* Taller before/after stage and compact labels on mobile */
+  .ba-stage {
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+  }
+
+  .ba-tag {
+    top: 10px;
+    padding: 5px 10px;
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+  }
+
+  .ba-tag--left {
+    left: 10px;
+  }
+
+  .ba-tag--right {
+    right: 10px;
+  }
+
+  .ba-handle {
+    width: 44px;
+    height: 44px;
+    font-size: 0.95rem;
   }
 
   .nav-right .btn {
