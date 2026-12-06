@@ -435,11 +435,87 @@
     }
   }
 
+  // Interactive Before/After comparison slider
+  function bindBeforeAfterSlider() {
+    const slider = document.getElementById("ba-slider");
+    const beforeWrap = document.getElementById("ba-before-wrap");
+    const beforeImg = document.getElementById("ba-before-img");
+    const divider = document.getElementById("ba-divider");
+    if (!slider || !beforeWrap || !beforeImg || !divider) return;
+
+    let pct = 50;
+    let dragging = false;
+
+    function syncWidth() {
+      beforeImg.style.width = slider.offsetWidth + "px";
+    }
+
+    function setPosition(newPct) {
+      pct = Math.max(4, Math.min(96, newPct));
+      beforeWrap.style.width = pct + "%";
+      divider.style.left = pct + "%";
+      slider.setAttribute("aria-valuenow", Math.round(pct));
+    }
+
+    function updateFromClientX(clientX) {
+      const rect = slider.getBoundingClientRect();
+      const x = clientX - rect.left;
+      setPosition((x / rect.width) * 100);
+    }
+
+    slider.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      slider.setPointerCapture(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+
+    slider.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      updateFromClientX(e.clientX);
+    });
+
+    slider.addEventListener("pointerup", () => {
+      dragging = false;
+    });
+
+    slider.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") setPosition(pct - 5);
+      if (e.key === "ArrowRight") setPosition(pct + 5);
+    });
+
+    window.addEventListener("resize", syncWidth);
+    syncWidth();
+    setPosition(50);
+  }
+
+  // Scroll reveal animation
+  function bindReveal() {
+    const items = document.querySelectorAll("[data-reveal]");
+    if (!("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+    items.forEach((el) => observer.observe(el));
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     hydrateContacts();
     bindCalculator();
     bindPhoneMasks();
     bindForms();
     bindUI();
+    bindBeforeAfterSlider();
+    bindReveal();
   });
 })();
