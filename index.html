@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&family=Onest:wght@400;500;600;700&family=Tenor+Sans&family=Unbounded:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -138,10 +138,6 @@
               src="assets/hero.jpg"
               alt="Чистая квартира после ремонта в Казани — клининговая компания Чистовая"
             />
-          </div>
-          <div class="hero__floating-top">
-            <span class="dot-live"></span>
-            Личный контроль качества
           </div>
           <div class="hero__badge">
             <div class="hero__badge-title">
@@ -736,6 +732,55 @@
   <div class="toast" id="toast" role="status" aria-live="polite">
     <div class="toast__title">Заявка принята!</div>
     <div class="toast__body">Мы свяжемся с вами в ближайшее время.</div>
+  </div>
+
+  <!-- Temporary Live Style Previewer -->
+  <div class="style-switcher" id="style-switcher">
+    <button type="button" class="style-switcher__toggle" id="style-switcher-toggle">
+      <span class="style-switcher__dot"></span>
+      Примерка стиля
+    </button>
+    <div class="style-switcher__panel" id="style-switcher-panel">
+      <div class="style-switcher__head">
+        <span>Подбор палитры и шрифта</span>
+        <button type="button" id="style-switcher-close" aria-label="Свернуть">×</button>
+      </div>
+      <div class="style-switcher__group">
+        <div class="style-switcher__label">Цветовая палитра</div>
+        <div class="style-switcher__options">
+          <button type="button" class="sw-btn is-active" data-set-theme="sapphire">
+            <i style="background: linear-gradient(135deg,#1d4ed8,#7dd3fc)"></i>
+            Сапфир и лёд
+          </button>
+          <button type="button" class="sw-btn" data-set-theme="champagne">
+            <i style="background: linear-gradient(135deg,#272420,#dfc39d)"></i>
+            Графит и шампань
+          </button>
+          <button type="button" class="sw-btn" data-set-theme="aqua">
+            <i style="background: linear-gradient(135deg,#0f4c5c,#4fd1c5)"></i>
+            Океан и аквамарин
+          </button>
+          <button type="button" class="sw-btn" data-set-theme="emerald">
+            <i style="background: linear-gradient(135deg,#17544a,#d49b4b)"></i>
+            Хвоя и латунь
+          </button>
+        </div>
+      </div>
+      <div class="style-switcher__group">
+        <div class="style-switcher__label">Шрифтовая пара</div>
+        <div class="style-switcher__options style-switcher__options--col">
+          <button type="button" class="sw-btn is-active" data-set-font="editorial">
+            Tenor Sans + Golos (интерьерный люкс)
+          </button>
+          <button type="button" class="sw-btn" data-set-font="modern">
+            Unbounded + Onest (архитектурный)
+          </button>
+          <button type="button" class="sw-btn" data-set-font="geometric">
+            Montserrat + Inter (чистый премиум)
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="config.js"></script>

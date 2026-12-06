@@ -509,6 +509,48 @@
     items.forEach((el) => observer.observe(el));
   }
 
+  // Temporary Live Style Previewer
+  function bindStyleSwitcher() {
+    const root = document.documentElement;
+    const switcher = document.getElementById("style-switcher");
+    const toggle = document.getElementById("style-switcher-toggle");
+    const close = document.getElementById("style-switcher-close");
+    if (!switcher) return;
+
+    const savedTheme = localStorage.getItem("chistovaya_theme") || "sapphire";
+    const savedFont = localStorage.getItem("chistovaya_font") || "editorial";
+
+    function applyTheme(theme) {
+      root.setAttribute("data-theme", theme);
+      localStorage.setItem("chistovaya_theme", theme);
+      switcher.querySelectorAll("[data-set-theme]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.setTheme === theme);
+      });
+    }
+
+    function applyFont(font) {
+      root.setAttribute("data-font", font);
+      localStorage.setItem("chistovaya_font", font);
+      switcher.querySelectorAll("[data-set-font]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.setFont === font);
+      });
+    }
+
+    applyTheme(savedTheme);
+    applyFont(savedFont);
+
+    if (toggle) toggle.addEventListener("click", () => switcher.classList.toggle("is-open"));
+    if (close) close.addEventListener("click", () => switcher.classList.remove("is-open"));
+
+    switcher.querySelectorAll("[data-set-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme));
+    });
+
+    switcher.querySelectorAll("[data-set-font]").forEach((btn) => {
+      btn.addEventListener("click", () => applyFont(btn.dataset.setFont));
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     hydrateContacts();
     bindCalculator();
@@ -517,5 +559,6 @@
     bindUI();
     bindBeforeAfterSlider();
     bindReveal();
+    bindStyleSwitcher();
   });
 })();
