@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Чистовая — Клининг после ремонта в Казани (Вариант 3)</title>
+  <meta
+    name="description"
+    content="Уборка после ремонта в Казани: квартиры, дома и коммерческие пространства. Акт осмотра ДО уборки, личный контроль, безопасная профхимия."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Tenor+Sans&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="v3.css" />
+</head>
+<body>
+  <!-- Floating Frosted Nav -->
+  <div class="nav-shell">
+    <header class="nav-bar">
+      <a href="#" class="brand">
+        <span class="brand__icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20V6a2 2 0 0 1 2-2h14" />
+            <path d="M9 15l3 3 8-8" />
+          </svg>
+        </span>
+        <span class="brand__name">Чистовая</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="#services">Услуги</a>
+        <a href="#before-after">До / После</a>
+        <a href="#calculator">Калькулятор</a>
+        <a href="#steps">Этапы</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+
+      <div class="nav-right">
+        <a href="tel:+78430000000" class="nav-phone tabular" data-phone-href data-phone-display>+7 (843) 000-00-00</a>
+        <button
+          type="button"
+          class="btn btn--sapphire btn--sm"
+          data-open-modal
+          data-modal-title="Бесплатный выезд на оценку"
+          data-modal-source="V3 — Шапка"
+        >
+          Оценка 0 ₽
+        </button>
+        <button type="button" class="burger" id="burger-btn" aria-label="Меню">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-drawer" id="mobile-menu">
+      <a href="#services">Услуги</a>
+      <a href="#before-after">До / После</a>
+      <a href="#calculator">Калькулятор</a>
+      <a href="#steps">Этапы</a>
+      <a href="#faq">Вопросы</a>
+      <a href="#contacts">Контакты</a>
+      <button
+        type="button"
+        class="btn btn--sapphire btn--full"
+        data-open-modal
+        data-modal-title="Бесплатный выезд на оценку"
+        data-modal-source="V3 — Мобильное меню"
+      >
+        Вызвать на оценку
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <!-- Editorial Hero -->
+    <section class="hero-v3">
+      <div class="wrap">
+        <div class="hero-v3__head">
+          <div>
+            <div class="kicker">Казань · Послестрой · Договор</div>
+            <h1 class="hero-v3__title">
+              Ставим <span>чистовую точку</span> в вашем ремонте
+            </h1>
+          </div>
+          <div class="hero-v3__right">
+            <p>
+              Убираем квартиры, дома и коммерческие пространства после строителей. Личный выезд на оценку, фотофиксация до старта и сдача по чек-листу.
+            </p>
+            <div class="hero-v3__cta">
+              <a href="#calculator" class="btn btn--sapphire">Рассчитать стоимость</a>
+              <button
+                type="button"
+                class="btn btn--glass"
+                data-open-modal
+                data-modal-title="Бесплатный выезд на оценку"
+                data-modal-source="V3 — Первый экран"
+              >
+                Выезд на оценку 0 ₽
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-stage">
+          <img src="assets/hero.jpg" alt="Чистая квартира после ремонта в Казани" />
+        </div>
+
+        <div class="hero-dock">
+          <div class="dock-glass">
+            <div class="dock-glass__val tabular">0 ₽ выезд</div>
+            <p class="dock-glass__desc">Приезжаем на объект в Казани, считаем точную смету и фиксируем цену в договоре.</p>
+          </div>
+          <div class="dock-glass">
+            <div class="dock-glass__val">Акт ДО старта</div>
+            <p class="dock-glass__desc">Фиксируем все сколы и царапины строителей на фото — полная прозрачность.</p>
+          </div>
+          <div class="dock-glass">
+            <div class="dock-glass__val">45 пунктов</div>
+            <p class="dock-glass__desc">Личная приёмка руководителем перед передачей ключей. Оплата по факту.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="sec" id="services">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <div>
+            <div class="kicker">Направления</div>
+            <h2 class="sec-title">Берём любые объекты после ремонта</h2>
+          </div>
+          <p class="sec-desc">
+            Промышленные пылесосы, парогенераторы и точечный подбор химии под каждый тип отделки.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="glass-card glass-card--lift" data-reveal>
+            <div class="svc-top">
+              <span class="svc-tag">Жильё</span>
+              <span class="svc-price tabular">от 185 ₽/м²</span>
+            </div>
+            <h3>Квартиры и новостройки</h3>
+            <p>Полное обеспыливание, удаление затирки, краски, клея и шпаклёвки. Готовим квартиру так, чтобы можно было сразу завозить мебель.</p>
+            <a href="#calculator" class="svc-link">Рассчитать квартиру →</a>
+          </article>
+
+          <article class="glass-card glass-card--lift" data-reveal>
+            <div class="svc-top">
+              <span class="svc-tag">Загород</span>
+              <span class="svc-price tabular">от 195 ₽/м²</span>
+            </div>
+            <h3>Коттеджи и таунхаусы</h3>
+            <p>Усиленная бригада, многоуровневая уборка, панорамное остекление, лестницы и деликатные натуральные покрытия.</p>
+            <a href="#calculator" class="svc-link">Рассчитать дом →</a>
+          </article>
+
+          <article class="glass-card glass-card--lift" data-reveal>
+            <div class="svc-top">
+              <span class="svc-tag">Коммерция</span>
+              <span class="svc-price tabular">от 155 ₽/м²</span>
+            </div>
+            <h3>Офисы, салоны, магазины</h3>
+            <p>Подготовка коммерции к открытию. Договор, безнал, закрывающие документы и возможные ночные смены без срыва сроков.</p>
+            <a href="#calculator" class="svc-link">Рассчитать объект →</a>
+          </article>
+
+          <article class="glass-card glass-card--lift" data-reveal>
+            <div class="svc-top">
+              <span class="svc-tag">Деликатные поверхности</span>
+              <span class="svc-price tabular">от 650 ₽/ств.</span>
+            </div>
+            <h3>Окна, плёнка и сложные материалы</h3>
+            <p>Снятие прикипевшей плёнки и скотча без царапин. Бережная работа с чёрной матовой сантехникой, хромом, керамогранитом и паркетом.</p>
+            <a href="#calculator" class="svc-link">Добавить в расчёт →</a>
+          </article>
+        </div>
+
+        <!-- Deep Sapphire Included Tabs -->
+        <div class="sapphire-panel" data-reveal>
+          <div class="sapphire-head">
+            <h3>Что входит в базовую уборку</h3>
+            <div class="tabs-bar" role="tablist">
+              <button type="button" class="tab-btn is-active" data-tab="rooms">Комнаты и полы</button>
+              <button type="button" class="tab-btn" data-tab="wet">Санузлы и кухня</button>
+              <button type="button" class="tab-btn" data-tab="quality">Защита и контроль</button>
+            </div>
+          </div>
+
+          <ul class="tab-panel is-active" data-tab-panel="rooms">
+            <li>Сбор и вынос мелкого строительного мусора</li>
+            <li>Глубокое обеспыливание полов, плинтусов и углов стройпылесосом</li>
+            <li>Удаление следов шпаклёвки, краски, клея и скотча</li>
+            <li>Очистка дверей, наличников, фурнитуры, розеток и выключателей</li>
+            <li>Обеспыливание радиаторов, труб, подоконников и светильников</li>
+            <li>Влажная финишная промывка всех покрытий без разводов</li>
+          </ul>
+
+          <ul class="tab-panel" data-tab-panel="wet">
+            <li>Снятие налёта затирки и пыли с плитки и керамогранита</li>
+            <li>Безопасная очистка чёрной сантехники, хрома и акрила</li>
+            <li>Полировка зеркал и душевых перегородок до кристального блеска</li>
+            <li>Обеспыливание кухонного гарнитура, фартука и техники</li>
+            <li>Протирка шкафов, полок и ниш внутри (при отсутствии вещей)</li>
+            <li>Цветовая кодировка салфеток — строго раздельно по зонам</li>
+          </ul>
+
+          <ul class="tab-panel" data-tab-panel="quality">
+            <li>Акт осмотра и фотофиксация недоделок строителей ДО старта</li>
+            <li>Тест профхимии на незаметном участке перед обработкой</li>
+            <li>Новые сменные лезвия при очистке стёкол — ноль микроцарапин</li>
+            <li>Личная приёмка руководителем по чек-листу из 45 пунктов</li>
+            <li>Оплата только после того, как вы лично примете результат</li>
+            <li>Договор для физлиц и закрывающие документы для компаний</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before / After -->
+    <section class="sec" id="before-after" style="padding-top: 24px;">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <div>
+            <div class="kicker">Интерактивное сравнение</div>
+            <h2 class="sec-title">Потяните бегунок и посмотрите результат</h2>
+          </div>
+          <p class="sec-desc">
+            Убираем мелкодисперсную строительную пыль, следы обуви, скотч и плёнку за один выезд.
+          </p>
+        </div>
+
+        <div class="ba-frame" data-reveal>
+          <div class="ba-stage" id="ba-slider" role="slider" aria-label="Сравнение до и после" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+            <img src="assets/hero.jpg" alt="После уборки Чистовой" />
+            <div class="ba-before-wrap" id="ba-before-wrap">
+              <img src="assets/before.jpg" alt="До уборки" id="ba-before-img" />
+            </div>
+            <span class="ba-tag ba-tag--left">До уборки</span>
+            <span class="ba-tag ba-tag--right">После «Чистовой»</span>
+            <div class="ba-divider" id="ba-divider">
+              <div class="ba-handle">⇄</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculator -->
+    <section class="sec" id="calculator">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <div>
+            <div class="kicker">Онлайн-калькулятор</div>
+            <h2 class="sec-title">Узнайте стоимость за 30 секунд</h2>
+          </div>
+          <p class="sec-desc">
+            Выберите параметры объекта — расчёт, размер бригады и время обновятся мгновенно.
+          </p>
+        </div>
+
+        <div class="calc-grid">
+          <div class="glass-card" data-reveal>
+            <div class="calc-block">
+              <div class="calc-label">1. Тип объекта</div>
+              <div class="seg">
+                <button type="button" class="seg-btn is-active" data-object-type="apartment">Квартира</button>
+                <button type="button" class="seg-btn" data-object-type="house">Коттедж / дом</button>
+                <button type="button" class="seg-btn" data-object-type="commercial">Коммерция</button>
+              </div>
+            </div>
+
+            <div class="calc-block">
+              <div class="calc-label">2. Площадь помещения <span>15 – 1000 м²</span></div>
+              <div class="range-row">
+                <input type="range" id="area-slider" min="20" max="500" step="5" value="65" aria-label="Площадь" />
+                <div class="num-box">
+                  <input type="number" id="area-input" value="65" min="15" max="1000" aria-label="Площадь м²" />
+                  <span style="color: var(--ink-muted); font-size: 0.85rem;">м²</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="calc-block">
+              <div class="calc-label">3. Степень загрязнения</div>
+              <div class="seg seg--2">
+                <button type="button" class="seg-btn is-active" data-difficulty="standard">Стандартная (пыль, лёгкие следы)</button>
+                <button type="button" class="seg-btn" data-difficulty="heavy">Сложная (цемент, краска, клей)</button>
+              </div>
+            </div>
+
+            <div class="calc-block">
+              <div class="calc-label">4. Дополнительные работы</div>
+              <div class="opt-list">
+                <div class="opt-row" style="cursor: default;">
+                  <div>
+                    <span class="opt-name">Мойка окон с двух сторон</span>
+                    <span class="opt-sub">Рамы, стёкла, откосы и подоконники (650 ₽ / ств.)</span>
+                  </div>
+                  <div class="stepper">
+                    <button type="button" id="windows-minus" aria-label="Минус">−</button>
+                    <span id="windows-count" class="tabular">4</span>
+                    <button type="button" id="windows-plus" aria-label="Плюс">+</button>
+                  </div>
+                </div>
+
+                <label class="opt-row">
+                  <span class="opt-left">
+                    <input type="checkbox" id="extra-film" />
+                    <span>
+                      <span class="opt-name">Снятие прикипевшей защитной плёнки</span>
+                      <span class="opt-sub">Бережное удаление с рам и профилей</span>
+                    </span>
+                  </span>
+                </label>
+
+                <label class="opt-row">
+                  <span class="opt-left">
+                    <input type="checkbox" id="extra-walls" />
+                    <span>
+                      <span class="opt-name">Обеспыливание стен и потолков</span>
+                      <span class="opt-sub">По всей площади помещения (+45 ₽/м²)</span>
+                    </span>
+                  </span>
+                </label>
+
+                <label class="opt-row">
+                  <span class="opt-left">
+                    <input type="checkbox" id="extra-epoxy" />
+                    <span>
+                      <span class="opt-name">Очистка эпоксидной затирки</span>
+                      <span class="opt-sub">Спецсостав для плиточных швов (+3 500 ₽)</span>
+                    </span>
+                  </span>
+                </label>
+
+                <label class="opt-row">
+                  <span class="opt-left">
+                    <input type="checkbox" id="extra-urgent" />
+                    <span>
+                      <span class="opt-name">Срочный выезд (24 часа) или ночная смена</span>
+                      <span class="opt-sub">Приоритетная подача бригады (+20%)</span>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <aside class="calc-summary" aria-live="polite" data-reveal>
+            <div class="sum-eyebrow">Ориентировочная смета</div>
+            <div class="sum-price tabular" id="calc-price">14 600 ₽ — 16 400 ₽</div>
+            <p class="sum-note" id="calc-note">
+              Точную стоимость зафиксируем в договоре после бесплатного выезда на объект.
+            </p>
+
+            <div class="sum-meta">
+              <div>
+                <small>Бригада</small>
+                <strong id="calc-team">2 клинера</strong>
+              </div>
+              <div>
+                <small>Длительность</small>
+                <strong id="calc-duration">4–6 часов</strong>
+              </div>
+            </div>
+
+            <ul class="breakdown" id="calc-breakdown"></ul>
+
+            <form class="stack" data-lead-form data-lead-source="V3 — Калькулятор" data-include-calc="true">
+              <input type="text" name="name" class="field-dark" placeholder="Ваше имя" />
+              <input type="tel" name="phone" class="field-dark" placeholder="+7 (___) ___-__-__" required />
+              <button type="submit" class="btn btn--ice btn--full">
+                Зафиксировать расчёт и вызвать на оценку
+              </button>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Steps -->
+    <section class="sec" id="steps" style="padding-top: 24px;">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <div>
+            <div class="kicker">Процесс</div>
+            <h2 class="sec-title">4 шага до идеального результата</h2>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="glass-card glass-card--lift" data-reveal>
+            <div class="step-num tabular">01</div>
+            <h3>Заявка</h3>
+            <p style="margin: 0;">Оставляете контакты или присылаете видео — за 5 минут даём вилку стоимости.</p>
+          </div>
+          <div class="glass-card glass-card--lift" data-reveal>
+            <div class="step-num tabular">02</div>
+            <h3>Оценка 0 ₽</h3>
+            <p style="margin: 0;">Лично выезжаем в Казани, фиксируем смету и составляем акт осмотра ДО уборки.</p>
+          </div>
+          <div class="glass-card glass-card--lift" data-reveal>
+            <div class="step-num tabular">03</div>
+            <h3>Уборка</h3>
+            <p style="margin: 0;">Приезжает профильная бригада со стройпылесосами, парогенератором и профхимией.</p>
+          </div>
+          <div class="glass-card glass-card--lift" data-reveal>
+            <div class="step-num tabular">04</div>
+            <h3>Приёмка</h3>
+            <p style="margin: 0;">Проверяем объект по чек-листу из 45 пунктов, подписываем акт и принимаем оплату.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="sec" id="faq" style="padding-top: 24px;">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <div>
+            <div class="kicker">Вопросы и ответы</div>
+            <h2 class="sec-title">Важные детали перед стартом</h2>
+          </div>
+        </div>
+
+        <div class="grid-2" data-reveal>
+          <details class="faq-card" open>
+            <summary>Сколько стоит выезд на оценку?</summary>
+            <div class="faq-card__body">
+              Выезд руководителя по Казани бесплатный. После осмотра мы фиксируем точную цену в договоре — в процессе она не растёт.
+            </div>
+          </details>
+          <details class="faq-card">
+            <summary>Нужно ли покупать химию или технику?</summary>
+            <div class="faq-card__body">
+              Нет, привозим всё сами: строительные пылесосы, парогенераторы, стремянки, инвентарь и профильную химию. Нужны только вода и свет.
+            </div>
+          </details>
+          <details class="faq-card">
+            <summary>Не испортите новую плитку и чёрную сантехнику?</summary>
+            <div class="faq-card__body">
+              Подбираем составы строго под каждый материал, делаем тест на незаметном участке и заранее фиксируем состояние поверхностей в акте ДО.
+            </div>
+          </details>
+          <details class="faq-card">
+            <summary>Как происходит оплата?</summary>
+            <div class="faq-card__body">
+              Физлица оплачивают после приёмки (перевод, СБП, наличные с чеком). Для компаний — договор, расчётный счёт ИП и закрывающие документы.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contacts -->
+    <section class="sec" id="contacts" style="padding-top: 24px;">
+      <div class="wrap grid-2">
+        <div class="glass-card" data-reveal>
+          <div class="kicker">Контакты</div>
+          <h2 class="sec-title" style="font-size: clamp(1.65rem, 2.8vw, 2.25rem); margin-bottom: 10px;">
+            Обсудим ваш объект в Казани
+          </h2>
+          <p class="sec-desc" style="margin-bottom: 24px;" data-work-hours>Ежедневно с 08:00 до 22:00</p>
+
+          <div class="stack">
+            <a href="tel:+78430000000" class="c-row" data-phone-href>
+              <div>
+                <small>Телефон</small>
+                <strong class="tabular" data-phone-display>+7 (843) 000-00-00</strong>
+              </div>
+              <span>→</span>
+            </a>
+            <a href="https://t.me/chistovaya_kzn" target="_blank" rel="noopener noreferrer" class="c-row" data-tg-href>
+              <div>
+                <small>Telegram (расчёт по фото/видео)</small>
+                <strong data-tg-label>@chistovaya_kzn</strong>
+              </div>
+              <span>→</span>
+            </a>
+            <a href="mailto:hello@chistovaya-kzn.ru" class="c-row" data-email-href>
+              <div>
+                <small>Почта для КП и документов</small>
+                <strong data-email-display>hello@chistovaya-kzn.ru</strong>
+              </div>
+              <span>→</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="sapphire-panel" style="margin-top: 0;" data-reveal>
+          <div class="kicker kicker--light">Быстрая связь</div>
+          <h3 style="font-family: var(--font-heading); font-size: 1.65rem; font-weight: 400; margin: 0 0 8px;">Вызвать на бесплатную оценку</h3>
+          <p style="margin: 0 0 22px; color: var(--ink-light-muted); font-size: 0.94rem;">
+            Перезвоним в ближайшее время и согласуем удобное окно для осмотра.
+          </p>
+          <form class="stack" data-lead-form data-lead-source="V3 — Форма контактов">
+            <input type="text" name="name" class="field-dark" placeholder="Ваше имя" />
+            <input type="tel" name="phone" class="field-dark" placeholder="+7 (___) ___-__-__" required />
+            <textarea name="comment" rows="3" class="field-dark" placeholder="Например: ЖК, 70 м², нужна мойка окон"></textarea>
+            <button type="submit" class="btn btn--ice btn--full">Отправить заявку</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-v3">
+    <div class="wrap footer-v3__inner">
+      <div>
+        <div class="footer-v3__brand">ЧИСТОВАЯ</div>
+        <div style="margin-top: 6px; font-size: 0.85rem;" data-legal>ИП Иванов И. И. · ИНН 160000000000 · г. Казань</div>
+      </div>
+      <div style="font-size: 0.85rem;">Клининг после ремонта · Казань</div>
+    </div>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="lead-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <button type="button" class="modal__close" id="modal-close" aria-label="Закрыть">×</button>
+      <h3 id="modal-title">Бесплатный выезд на оценку</h3>
+      <p id="modal-subtitle">Оставьте номер — свяжемся с вами и согласуем удобное время осмотра объекта.</p>
+      <form class="stack" id="modal-form" data-lead-form data-lead-source="V3 — Модальное окно">
+        <input type="text" name="name" class="field-dark" placeholder="Ваше имя" />
+        <input type="tel" name="phone" class="field-dark" placeholder="+7 (___) ___-__-__" required />
+        <input type="text" name="comment" class="field-dark" placeholder="Тип объекта и площадь (необязательно)" />
+        <button type="submit" class="btn btn--ice btn--full">Жду звонка</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div class="toast__title">Заявка принята!</div>
+    <div class="toast__body">Мы свяжемся с вами в ближайшее время.</div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
