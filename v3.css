@@ -996,6 +996,7 @@ textarea {
 
 /* FAQ */
 .faq-card {
+  align-self: start;
   background: var(--glass-light);
   backdrop-filter: blur(18px);
   border: 1px solid var(--glass-border);
