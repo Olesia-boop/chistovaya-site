@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Чистовая — Дорожная карта запуска компании</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Tenor+Sans&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --sapphire-deep: #0b1c36;
+      --sapphire: #143361;
+      --sapphire-bright: #1e4b8f;
+      --ice: #7dd3fc;
+      --ice-soft: #e0f2fe;
+      --ink: #0f1b2d;
+      --ink-muted: #52637a;
+      --surface: rgba(255, 255, 255, 0.8);
+      --border: rgba(11, 28, 54, 0.1);
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      font-family: "Golos Text", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 6%, rgba(125, 211, 252, 0.42), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(30, 75, 143, 0.18), transparent 38%),
+        linear-gradient(180deg, #e7eef8 0%, #dce5f2 100%);
+      min-height: 100vh;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--sapphire-bright); text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+    button, input, select { font: inherit; color: inherit; }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .hero-card {
+      background:
+        radial-gradient(circle at 88% 15%, rgba(125, 211, 252, 0.25), transparent 46%),
+        linear-gradient(155deg, #132c52 0%, #09162b 100%);
+      color: #ffffff;
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 56px -14px rgba(11, 28, 54, 0.45);
+      margin-bottom: 22px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kicker {
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ice);
+      font-weight: 600;
+    }
+
+    .hero-card h1 {
+      font-family: "Tenor Sans", Georgia, serif;
+      font-size: clamp(1.65rem, 4vw, 2.4rem);
+      font-weight: 400;
+      margin: 6px 0 10px;
+      line-height: 1.12;
+    }
+
+    .hero-card p {
+      margin: 0 0 20px;
+      color: #b4c7e0;
+      font-size: 0.94rem;
+      max-width: 680px;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .q-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .q-link:hover {
+      background: rgba(255, 255, 255, 0.18);
+      text-decoration: none;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7dd3fc 0%, #34d399 100%);
+      transition: width 0.3s ease;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-family: "Tenor Sans", Georgia, serif;
+      font-size: 1.45rem;
+      color: #ffffff;
+    }
+
+    .stat-box small {
+      font-size: 0.75rem;
+      color: #b4c7e0;
+    }
+
+    /* Controls */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .f-btn {
+      border: 1px solid rgba(11, 28, 54, 0.14);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .f-btn.is-active {
+      background: var(--sapphire-deep);
+      color: #ffffff;
+      border-color: var(--sapphire-deep);
+    }
+
+    .btn-sm {
+      border: 1px solid rgba(11, 28, 54, 0.16);
+      background: #ffffff;
+      color: var(--sapphire-deep);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--sapphire-bright) 0%, var(--sapphire-deep) 100%);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    /* Stage Blocks */
+    .stage-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid #ffffff;
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 36px -14px rgba(11, 28, 54, 0.14);
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stage-head h2 {
+      font-family: "Tenor Sans", Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      margin: 0;
+      color: var(--sapphire-deep);
+    }
+
+    .stage-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--ice-soft);
+      color: var(--sapphire);
+      white-space: nowrap;
+    }
+
+    .stage-count--done {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
+      transition: border-color 0.2s;
+    }
+
+    .task-item:last-child { margin-bottom: 0; }
+
+    .task-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: #16a34a;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-body { flex: 1; min-width: 0; }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--sapphire-deep);
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .task-item.is-done .task-title {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .task-why {
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .task-why strong {
+      color: var(--sapphire);
+    }
+
+    .task-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 0.8rem;
+    }
+
+    .task-del {
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0 4px;
+    }
+
+    /* Add Task Form */
+    .add-box {
+      background: var(--surface);
+      border: 1px dashed rgba(30, 75, 143, 0.35);
+      border-radius: 20px;
+      padding: 18px;
+      margin-top: 20px;
+    }
+
+    .add-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(11, 28, 54, 0.16);
+      background: #ffffff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input:focus { border-color: var(--sapphire-bright); }
+
+    @media (max-width: 640px) {
+      .add-grid { grid-template-columns: 1fr; }
+      .hero-card { padding: 22px 18px; }
+      .stage-card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero-card">
+      <div class="hero-top">
+        <span class="kicker">Чистовая · Казань · План открытия</span>
+        <button type="button" class="q-link" id="reset-btn" style="cursor:pointer;">Сбросить галочки</button>
+      </div>
+      <h1>Дорожная карта запуска компании</h1>
+      <p>
+        Здесь собрано всё: что уже готово, что запланировано дальше и зачем придуман каждый инструмент. Отмечайте выполненные шаги — прогресс сохраняется прямо на вашем устройстве.
+      </p>
+
+      <div class="quick-links">
+        <a class="q-link" href="../index.html">🌐 Сайт V1</a>
+        <a class="q-link" href="../v3.html">❄️ Сайт V3</a>
+        <a class="q-link" href="../app/">📱 Веб-приложение /app/</a>
+        <a class="q-link" href="https://github.com/Olesia-boop/chistovaya-site" target="_blank" rel="noopener">📂 GitHub проекта</a>
+      </div>
+
+      <div class="progress-row">
+        <span>Общий прогресс запуска</span>
+        <strong id="progress-text">0%</strong>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box"><strong id="stat-done">0</strong><small>Уже сделано</small></div>
+        <div class="stat-box"><strong id="stat-left">0</strong><small>Осталось</small></div>
+        <div class="stat-box"><strong id="stat-total">0</strong><small>Всего шагов</small></div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="filters">
+        <button type="button" class="f-btn is-active" data-filter="all">Все шаги</button>
+        <button type="button" class="f-btn" data-filter="todo">Осталось сделать</button>
+        <button type="button" class="f-btn" data-filter="done">Уже готово ✓</button>
+      </div>
+    </div>
+
+    <div id="stages-root"></div>
+
+    <form class="add-box" id="add-task-form">
+      <strong style="color: var(--sapphire-deep); font-size: 0.95rem;">+ Добавить свою задачу в план запуска</strong>
+      <div class="add-grid">
+        <select name="stageId" class="input" id="stage-select"></select>
+        <input type="text" name="title" class="input" placeholder="Что нужно сделать?" required />
+        <input type="text" name="why" class="input" style="grid-column: 1 / -1;" placeholder="Зачем это нужно / заметка (необязательно)" />
+      </div>
+      <button type="submit" class="btn-sm btn-primary" style="margin-top: 10px;">Добавить в чек-лист</button>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = "chistovaya_launch_checklist_v1";
+
+      const SEED = [
+        {
+          id: "brand",
+          title: "1. Бренд, рынок и ценообразование",
+          tasks: [
+            {
+              id: "t1",
+              done: true,
+              title: "Выбрано название бренда — «Чистовая»",
+              why: "Зачем: играет на строительном термине (черновая → чистовая) и идее идеальной чистоты. Одинаково сильно звучит для квартир, дизайнеров, прорабов и B2B."
+            },
+            {
+              id: "t2",
+              done: true,
+              title: "Проведён анализ цен 35 конкурентов в Казани",
+              why: "Зачем: поняли реальный рынок — у сильных компаний (4.5–5.0★) цены 190–250 ₽/м² и окна 400–600 ₽/ств., а половина компаний вообще прячет прайс.",
+              links: [{ label: "Открыть анализ на GitHub", url: "https://github.com/Olesia-boop/chistovaya-site/blob/main/docs/03-kazan-competitors-prices.md" }]
+            },
+            {
+              id: "t3",
+              done: false,
+              title: "Утвердить финальный прайс, минимальный заказ и ставки клинерам",
+              why: "Зачем: чтобы с каждого объекта оставалась чистая маржа от 30–35% после вычета ФОТ бригады, химии, логистики и 10% партнёрам."
+            }
+          ]
+        },
+        {
+          id: "digital",
+          title: "2. Сайт и внутреннее веб-приложение (IT-база)",
+          tasks: [
+            {
+              id: "t4",
+              done: true,
+              title: "Собраны 3 варианта сайта с калькулятором и бегунком «До / После»",
+              why: "Зачем: прозрачный калькулятор и сильный визуал («Сапфир и лёд» + Tenor Sans) сразу отстраивают «Чистовую» от шаблонных сайтов конкурентов.",
+              links: [
+                { label: "Сайт V1", url: "../index.html" },
+                { label: "Сайт V2", url: "../v2.html" },
+                { label: "Сайт V3", url: "../v3.html" }
+              ]
+            },
+            {
+              id: "t5",
+              done: true,
+              title: "Собран интерактивный прототип веб-приложения /app/",
+              why: "Зачем: единая система без хаоса в чатах — заявки с сайта, перенос в заказ, биржа смен для клинеров (скрытый адрес до утверждения), 3 чек-листа (квартира/коттедж/коммерция), фото/видео проблемных мест, PDF-отчёт клиенту, расчёт маржи, учёт техники и кабинет партнёров (10%).",
+              links: [{ label: "Открыть /app/", url: "../app/" }]
+            },
+            {
+              id: "t6",
+              done: true,
+              title: "Вся база знаний и код сохранены в репозитории на GitHub",
+              why: "Зачем: единое надёжное хранилище, чтобы ничего не потерялось и сайт обновлялся за 10 секунд.",
+              links: [{ label: "Репозиторий", url: "https://github.com/Olesia-boop/chistovaya-site" }]
+            },
+            {
+              id: "t7",
+              done: false,
+              title: "Выбрать 1 основной дизайн сайта и подставить реальные контакты + тарифы",
+              why: "Зачем: зафиксировать единый продающий сайт в config.js (телефон, Telegram, реквизиты ИП, финальные тарифы)."
+            },
+            {
+              id: "t8",
+              done: false,
+              title: "Купить домен .ru и подключить реальную облачную базу (Supabase) + Telegram-уведомления",
+              why: "Зачем: перевести прототип /app/ в боевой режим, чтобы заявки с сайта и отклики клинеров синхронизировались в реальном времени между всеми телефонами."
+            }
+          ]
+        },
+        {
+          id: "legal",
+          title: "3. Юридическая база и защита от рисков",
+          tasks: [
+            {
+              id: "t9",
+              done: false,
+              title: "Зарегистрировать ИП (УСН 6%, ОКВЭД 81.21 / 81.22 / 81.29)",
+              why: "Зачем: даёт возможность официально работать с B2B по расчётному счёту, выдавать закрывающие документы и принимать оплату от физлиц."
+            },
+            {
+              id: "t10",
+              done: false,
+              title: "Открыть расчётный счёт и подключить приём оплат (СБП / эквайринг / чеки)",
+              why: "Зачем: удобная оплата для частных клиентов после приёмки и безнал для коммерческих заказчиков."
+            },
+            {
+              id: "t11",
+              done: false,
+              title: "Подготовить шаблоны договоров (физлица и B2B) + бланк Акта осмотра ДО",
+              why: "Зачем: юридическая страховка от претензий за царапины на стёклах и сколы плитки, оставленные строителями."
+            }
+          ]
+        },
+        {
+          id: "equipment",
+          title: "4. Оборудование, инвентарь и профхимия",
+          tasks: [
+            {
+              id: "t12",
+              done: false,
+              title: "Закупить базовый комплект на 1 бригаду (стройпылесос, парогенератор, стремянка, инвентарь для окон)",
+              why: "Зачем: бытовой пылесос в послестрое умирает за 10 минут; свой комплект даёт стабильное качество и независимость."
+            },
+            {
+              id: "t13",
+              done: false,
+              title: "Закупить профхимию под разные материалы + провести тест-драйв",
+              why: "Зачем: отдельные составы для цемента, эпоксидной затирки, антискотча и деликатных поверхностей (чёрная матовая сантехника, хром, паркет, мрамор)."
+            },
+            {
+              id: "t14",
+              done: false,
+              title: "Найти точки проката спецтехники в Казани (роторная машина, экстрактор, тура)",
+              why: "Зачем: не замораживать сотни тысяч в редкую технику на старте — брать в аренду под конкретный крупный B2B-заказ."
+            }
+          ]
+        },
+        {
+          id: "team",
+          title: "5. Команда и стандарты качества",
+          tasks: [
+            {
+              id: "t15",
+              done: false,
+              title: "Сформировать закрытую базу из 4–6 проверенных клинеров (Авито, Профи.ру, рекомендации)",
+              why: "Зачем: чтобы заказы в /app/ закрывались откликами за 15 минут без личного обзвона десятков людей."
+            },
+            {
+              id: "t16",
+              done: false,
+              title: "Провести 1–2 тестовые уборки и инструктаж по «табу» в послестрое",
+              why: "Зачем: проверить людей в деле до выхода на дорогой ремонт и присвоить первым сильным исполнителям уровень «Проверенный / Бригадир»."
+            }
+          ]
+        },
+        {
+          id: "sales",
+          title: "6. Привлечение клиентов, партнёры и первые 10 заказов",
+          tasks: [
+            {
+              id: "t17",
+              done: false,
+              title: "Запустить быстрые каналы: Авито, 2ГИС, Яндекс Карты, Профи.ру",
+              why: "Зачем: дать первые заявки в течение 2–5 дней после старта (в Казани 2ГИС и Авито дают основной поток)."
+            },
+            {
+              id: "t18",
+              done: false,
+              title: "Подключить первых 5–10 прорабов и дизайнеров интерьеров в роль «Партнёр» (10%)",
+              why: "Зачем: самый дешёвый и стабильный канал с высоким средним чеком — прорабы регулярно сдают готовые ремонты."
+            },
+            {
+              id: "t19",
+              done: false,
+              title: "Выполнить первые 5–10 заказов: собрать реальные фото «До / После» и отзывы",
+              why: "Зачем: заменить тестовые фото на сайте на ваши настоящие объекты в Казани и поднять рейтинг в 2ГИС/Яндексе до 5.0★."
+            }
+          ]
+        }
+      ];
+
+      let stages = load();
+      let filter = "all";
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(SEED));
+      }
+
+      function save() {
+        localStorage.setItem(KEY, JSON.stringify(stages));
+      }
+
+      function render() {
+        let total = 0;
+        let done = 0;
+        stages.forEach((s) => {
+          s.tasks.forEach((t) => {
+            total++;
+            if (t.done) done++;
+          });
+        });
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        document.getElementById("progress-text").textContent = `${done} из ${total} (${pct}%)`;
+        document.getElementById("progress-fill").style.width = `${pct}%`;
+        document.getElementById("stat-done").textContent = done;
+        document.getElementById("stat-left").textContent = total - done;
+        document.getElementById("stat-total").textContent = total;
+
+        const sel = document.getElementById("stage-select");
+        if (sel && sel.options.length === 0) {
+          sel.innerHTML = stages.map((s) => `<option value="${s.id}">${s.title}</option>`).join("");
+        }
+
+        const root = document.getElementById("stages-root");
+        root.innerHTML = stages
+          .map((stage) => {
+            const stDone = stage.tasks.filter((t) => t.done).length;
+            const stTotal = stage.tasks.length;
+            const visibleTasks = stage.tasks.filter((t) => {
+              if (filter === "done") return t.done;
+              if (filter === "todo") return !t.done;
+              return true;
+            });
+            if (visibleTasks.length === 0) return "";
+
+            return `
+              <section class="stage-card">
+                <div class="stage-head">
+                  <h2>${stage.title}</h2>
+                  <span class="stage-count ${stDone === stTotal ? "stage-count--done" : ""}">${stDone} / ${stTotal}</span>
+                </div>
+                ${visibleTasks
+                  .map(
+                    (t) => `
+                  <div class="task-item ${t.done ? "is-done" : ""}">
+                    <input type="checkbox" data-toggle="${stage.id}:${t.id}" ${t.done ? "checked" : ""} />
+                    <div class="task-body">
+                      <div class="task-title" data-toggle-label="${stage.id}:${t.id}">${t.title}</div>
+                      ${t.why ? `<div class="task-why">${t.why}</div>` : ""}
+                      ${
+                        t.links?.length
+                          ? `<div class="task-links">${t.links
+                              .map((l) => `<a href="${l.url}" ${l.url.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${l.label} →</a>`)
+                              .join("")}</div>`
+                          : ""
+                      }
+                    </div>
+                    ${t.custom ? `<button type="button" class="task-del" data-del="${stage.id}:${t.id}" title="Удалить">×</button>` : ""}
+                  </div>
+                `
+                  )
+                  .join("")}
+              </section>
+            `;
+          })
+          .join("");
+
+        root.querySelectorAll("[data-toggle]").forEach((cb) => {
+          cb.addEventListener("change", () => toggleTask(cb.dataset.toggle));
+        });
+        root.querySelectorAll("[data-toggle-label]").forEach((el) => {
+          el.addEventListener("click", () => toggleTask(el.dataset.toggleLabel));
+        });
+        root.querySelectorAll("[data-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [sid, tid] = btn.dataset.del.split(":");
+            const st = stages.find((s) => s.id === sid);
+            if (st) st.tasks = st.tasks.filter((t) => t.id !== tid);
+            save();
+            render();
+          });
+        });
+      }
+
+      function toggleTask(pair) {
+        const [sid, tid] = pair.split(":");
+        const st = stages.find((s) => s.id === sid);
+        const task = st?.tasks.find((t) => t.id === tid);
+        if (task) {
+          task.done = !task.done;
+          save();
+          render();
+        }
+      }
+
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filter = btn.dataset.filter;
+          document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          render();
+        });
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        stages = JSON.parse(JSON.stringify(SEED));
+        save();
+        render();
+      });
+
+      document.getElementById("add-task-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const st = stages.find((s) => s.id === fd.get("stageId"));
+        if (!st) return;
+        st.tasks.push({
+          id: "c_" + Date.now(),
+          done: false,
+          custom: true,
+          title: fd.get("title").toString().trim(),
+          why: fd.get("why").toString().trim()
+        });
+        save();
+        e.target.reset();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

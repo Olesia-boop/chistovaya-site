@@ -7,6 +7,7 @@
 - **Вариант 2 (тёмный Bento, Unbounded):** https://olesia-boop.github.io/chistovaya-site/v2.html
 - **Вариант 3 (светлое «Морозное стекло», Сапфир и лёд, Tenor Sans):** https://olesia-boop.github.io/chistovaya-site/v3.html
 - **Внутреннее веб-приложение для бригад (PWA, прототип):** https://olesia-boop.github.io/chistovaya-site/app/
+- **Дорожная карта и чек-лист запуска компании:** https://olesia-boop.github.io/chistovaya-site/launch/
 
 ## Документация и материалы из чата
 - [01 — Пошаговый план запуска в Казани](docs/01-launch-plan.md)
