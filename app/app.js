@@ -269,6 +269,42 @@
     } catch (e) {}
   }
 
+  // Compress image via canvas so it persists cleanly in localStorage
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 820;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Runtime map for video object URLs (session-only in prototype; cloud storage in production)
+  const sessionVideoUrls = {};
+
   function formatMoney(n) {
     return new Intl.NumberFormat("ru-RU").format(Math.round(n)) + " ₽";
   }
@@ -1041,6 +1077,25 @@
           <h4>Акт осмотра ДО начала работ</h4>
           <div>${order.defects?.length ? order.defects.join(" · ") : "Существенных дефектов строителей не зафиксировано."}</div>
           ${order.notes ? `<div style="margin-top:4px;color:#52637a;">Примечание: ${order.notes}</div>` : ""}
+          ${
+            (order.media || []).filter((m) => m.kind === "image").length > 0
+              ? `
+            <div class="report-photos">
+              ${order.media
+                .filter((m) => m.kind === "image")
+                .map(
+                  (m) => `
+                <div>
+                  <img src="${m.src}" alt="${m.caption || "Фото фиксации"}" />
+                  <small style="display:block;margin-top:3px;color:#52637a;">${m.tag}: ${m.caption || "без комментария"}</small>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          `
+              : ""
+          }
         </div>
 
         <div class="report-doc__section" style="margin-bottom:0;">
@@ -1157,6 +1212,60 @@
         <button type="submit" class="btn btn--primary btn--sm btn--full">Добавить в чек-лист</button>
       </form>
 
+      <!-- Photo / Video Proof of Problem Areas -->
+      <div class="media-section">
+        <div style="font-size: 0.84rem; font-weight: 700; color: var(--sapphire-deep); margin-bottom: 8px;">
+          📷 Фото и видео проблемных мест (${(order.media || []).length})
+        </div>
+        <div class="form-grid" style="gap: 8px;">
+          <select id="media-tag-select" class="input" style="padding: 8px 10px; font-size: 0.82rem;">
+            <option value="Акт ДО (дефект строителей)">Акт ДО (дефект строителей)</option>
+            <option value="Проблемное место">Проблемное место на объекте</option>
+            <option value="Фотоотчёт ПОСЛЕ">Фотоотчёт ПОСЛЕ уборки</option>
+          </select>
+          <input type="text" id="media-caption-input" class="input" style="padding: 8px 10px; font-size: 0.82rem;" placeholder="Комментарий (например: скол плитки в ванной)" />
+          <div class="file-btn-wrap">
+            <button type="button" class="btn btn--ice btn--sm btn--full">📷 Выбрать или снять фото / видео</button>
+            <input type="file" id="media-file-input" accept="image/*,video/*" multiple />
+          </div>
+        </div>
+
+        ${
+          (order.media || []).length > 0
+            ? `
+          <div class="media-grid">
+            ${order.media
+              .map((m) => {
+                const videoSrc = m.kind === "video" ? sessionVideoUrls[m.id] || "" : "";
+                return `
+                  <div class="media-card">
+                    ${
+                      currentRole === "manager"
+                        ? `<button type="button" class="media-del" data-del-media="${m.id}" title="Удалить">×</button>`
+                        : ""
+                    }
+                    ${
+                      m.kind === "image"
+                        ? `<img src="${m.src}" alt="${m.caption || "Фото"}" />`
+                        : videoSrc
+                        ? `<video src="${videoSrc}" controls playsinline preload="metadata"></video>`
+                        : `<div style="height:116px;display:grid;place-items:center;background:#0b1c36;color:#9cb4d2;font-size:0.74rem;padding:8px;text-align:center;">🎬 Видео (${m.fileName || "клип"})<br/>доступно в облачной версии</div>`
+                    }
+                    <div class="media-card__info">
+                      <span class="media-card__tag ${m.tag === "Проблемное место" ? "media-card__tag--issue" : ""}">${m.tag}</span>
+                      <div>${m.caption || "Без комментария"}</div>
+                      <small style="color:var(--ink-muted);">${m.author} · ${m.time}</small>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        `
+            : `<div style="font-size:0.78rem;color:var(--ink-muted);margin-top:8px;">Пока нет прикреплённых файлов. Фото автоматически попадут в PDF-отчёт клиенту.</div>`
+        }
+      </div>
+
       ${
         currentRole === "manager" && order.status !== "done"
           ? `<button type="button" class="btn btn--ok btn--full" style="margin-top: 14px;" id="checklist-complete-btn">✓ Объект принят — сдать клиенту</button>`
@@ -1194,6 +1303,49 @@
       showToast("Пункт добавлен в чек-лист объекта");
       renderChecklistModal(orderId);
       render();
+    });
+
+    // Media upload handler (Photos & Videos)
+    document.getElementById("media-file-input")?.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+      const tag = document.getElementById("media-tag-select")?.value || "Проблемное место";
+      const caption = document.getElementById("media-caption-input")?.value.trim() || "";
+      const author =
+        currentRole === "manager"
+          ? "Руководитель"
+          : getCleaner(activeCleanerId)?.name || "Клинер";
+      const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+
+      if (!order.media) order.media = [];
+
+      for (const file of files) {
+        const id = "m_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        if (file.type.startsWith("image/")) {
+          try {
+            const dataUrl = await compressImage(file);
+            order.media.unshift({ id, kind: "image", src: dataUrl, tag, caption, author, time });
+          } catch (err) {
+            showToast("Не удалось обработать изображение");
+          }
+        } else if (file.type.startsWith("video/")) {
+          sessionVideoUrls[id] = URL.createObjectURL(file);
+          order.media.unshift({ id, kind: "video", fileName: file.name, tag, caption, author, time });
+        }
+      }
+
+      saveData();
+      showToast(`Загружено файлов: ${files.length}`);
+      renderChecklistModal(orderId);
+      render();
+    });
+
+    body.querySelectorAll("[data-del-media]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        order.media = (order.media || []).filter((m) => m.id !== btn.dataset.delMedia);
+        saveData();
+        renderChecklistModal(orderId);
+      });
     });
 
     document.getElementById("checklist-complete-btn")?.addEventListener("click", () => {
