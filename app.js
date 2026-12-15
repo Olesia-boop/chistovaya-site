@@ -301,6 +301,28 @@
 
     const message = textLines.join("\n");
 
+    // Also save lead to shared localStorage so it immediately appears in /app/ prototype
+    try {
+      const key = "chistovaya_web_leads_v1";
+      const existing = JSON.parse(localStorage.getItem(key) || "[]");
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      existing.unshift({
+        id: "web_" + Date.now(),
+        createdAt: `Сегодня, ${timeStr}`,
+        source: payload.source,
+        name: payload.name || "Клиент с сайта",
+        phone: payload.phone,
+        type: payload.objectTypeLabel || "Квартира",
+        area: payload.area || 0,
+        estimate: payload.estimateText || "По оценке",
+        suggestedPrice: payload.suggestedPrice || 14500,
+        comment: payload.comment || payload.calcSummary || "",
+        status: "new"
+      });
+      localStorage.setItem(key, JSON.stringify(existing.slice(0, 50)));
+    } catch (e) {}
+
     if (!botToken || !chatId) {
       console.info("[Чистовая · Демо-режим заявки]\n" + message);
       return { ok: true, demo: true };
@@ -337,13 +359,26 @@
         }
 
         let calcSummary = "";
+        let estimateText = "";
+        let suggestedPrice = 0;
+        let objectTypeLabel = "";
+        let areaVal = 0;
         if (form.dataset.includeCalc === "true") {
           const est = calculateEstimate();
+          estimateText = `${formatMoney(est.low)} — ${formatMoney(est.high)}`;
+          suggestedPrice = est.low;
+          objectTypeLabel =
+            state.objectType === "house"
+              ? "Коттедж"
+              : state.objectType === "commercial"
+              ? "Коммерция"
+              : "Квартира";
+          areaVal = state.area;
           calcSummary = [
             `• Объект: ${OBJECT_LABELS[state.objectType]}, ${state.area} м²`,
             `• Загрязнение: ${DIFFICULTY_LABELS[state.difficulty]}`,
             `• Окна: ${state.windows} ств.`,
-            `• Вилка: ${formatMoney(est.low)} — ${formatMoney(est.high)}`
+            `• Вилка: ${estimateText}`
           ].join("\n");
         }
 
@@ -355,7 +390,17 @@
         }
 
         try {
-          await sendLead({ name, phone, comment, source, calcSummary });
+          await sendLead({
+            name,
+            phone,
+            comment,
+            source,
+            calcSummary,
+            estimateText,
+            suggestedPrice,
+            objectTypeLabel,
+            area: areaVal
+          });
           form.reset();
           closeModal();
           showToast(

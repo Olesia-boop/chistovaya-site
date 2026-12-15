@@ -56,10 +56,11 @@
   <div class="modal-backdrop" id="order-modal">
     <div class="sheet">
       <div class="sheet__head">
-        <h2>Новый заказ для бригады</h2>
+        <h2 id="order-modal-title">Новый заказ для бригады</h2>
         <button type="button" class="sheet__close" data-close-sheet>×</button>
       </div>
       <form class="form-grid" id="new-order-form">
+        <input type="hidden" name="leadId" value="" />
         <div class="field-group">
           <label>Район / ЖК (видно всем до утверждения)</label>
           <input type="text" name="district" class="input" placeholder="Например: ЖК Арт Сити, Советский р-н" required />
@@ -92,17 +93,53 @@
             <input type="number" name="slots" class="input" value="2" min="1" max="10" required />
           </div>
         </div>
-        <div class="field-group">
-          <label>Оплата 1 клинеру за смену (₽)</label>
-          <input type="number" name="payPerCleaner" class="input" value="4500" min="1500" step="100" required />
+
+        <div class="form-row-2">
+          <div class="field-group">
+            <label>Цена для клиента (₽)</label>
+            <input type="number" name="clientPrice" class="input" value="14500" min="3000" step="100" required />
+          </div>
+          <div class="field-group">
+            <label>Ставка 1 клинеру (₽)</label>
+            <input type="number" name="payPerCleaner" class="input" value="4500" min="1500" step="100" required />
+          </div>
         </div>
+
         <div class="field-group">
-          <label>Важные пометки (материалы, окна, табу)</label>
-          <textarea name="notes" rows="2" class="input" placeholder="Например: 5 створок окон, чёрная матовая сантехника — без кислоты!"></textarea>
+          <label>Расходы: химия, расходники, логистика (₽)</label>
+          <input type="number" name="expenses" class="input" value="1000" min="0" step="100" required />
         </div>
-        <button type="submit" class="btn btn--primary btn--full">Опубликовать для клинеров</button>
+
+        <div class="econ-box" id="form-margin-preview">
+          <div><small>ФОТ бригады</small><strong class="tabular">9 000 ₽</strong></div>
+          <div><small>Чистая прибыль</small><strong class="tabular profit-ok">4 500 ₽</strong></div>
+          <div><small>Маржа</small><strong class="tabular profit-ok">31%</strong></div>
+        </div>
+
+        <div class="field-group">
+          <label>Акт осмотра ДО (отметьте дефекты строителей)</label>
+          <div class="tags-wrap" id="defect-tags">
+            <button type="button" class="tag-toggle" data-defect="Царапины на стёклах">Царапины на стёклах</button>
+            <button type="button" class="tag-toggle" data-defect="Сколы плитки">Сколы плитки</button>
+            <button type="button" class="tag-toggle" data-defect="Прикипевшая плёнка">Прикипевшая плёнка</button>
+            <button type="button" class="tag-toggle" data-defect="Следы эпоксидной затирки">Следы эпоксидки</button>
+            <button type="button" class="tag-toggle" data-defect="Чёрная матовая сантехника">Чёрная сантехника</button>
+            <button type="button" class="tag-toggle" data-defect="Нет воды / света">Нет воды / света</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Важные пометки для бригады (материалы, окна, табу)</label>
+          <textarea name="notes" rows="2" class="input" placeholder="Например: 5 створок окон, чёрная сантехника — без кислоты!"></textarea>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full">Опубликовать заказ для клинеров</button>
       </form>
     </div>
+  </div>
+
+  <!-- Checklist Bottom Sheet (Manager & Approved Cleaner) -->
+  <div class="modal-backdrop" id="checklist-modal">
+    <div class="sheet" id="checklist-sheet-body"></div>
   </div>
 
   <!-- Add Cleaner Bottom Sheet (Manager) -->

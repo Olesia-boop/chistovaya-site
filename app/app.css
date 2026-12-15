@@ -457,16 +457,21 @@ textarea {
   width: 100%;
   max-width: 520px;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(20px);
   border-top: 1px solid rgba(11, 28, 54, 0.1);
   display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 8px 8px 14px;
+  gap: 4px;
+}
+
+.bottom-nav--3 {
   grid-template-columns: repeat(3, 1fr);
-  padding: 8px 10px 14px;
-  gap: 6px;
 }
 
 .nav-item {
+  position: relative;
   border: 0;
   background: transparent;
   border-radius: 12px;
@@ -475,10 +480,27 @@ textarea {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--ink-muted);
   cursor: pointer;
+}
+
+.nav-badge {
+  position: absolute;
+  top: 4px;
+  right: 14px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .nav-item.is-active {
@@ -604,4 +626,157 @@ textarea {
 .toast.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* Economy box (Manager only) */
+.econ-box {
+  background: linear-gradient(135deg, rgba(19, 44, 82, 0.06) 0%, rgba(125, 211, 252, 0.16) 100%);
+  border: 1px solid rgba(30, 75, 143, 0.16);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+
+.econ-box small {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.econ-box strong {
+  font-size: 0.88rem;
+  color: var(--sapphire-deep);
+}
+
+.econ-box .profit-ok {
+  color: #15803d;
+}
+
+/* Defect Tags */
+.tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tag-toggle {
+  border: 1px solid rgba(11, 28, 54, 0.18);
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tag-toggle.is-selected {
+  background: var(--sapphire-deep);
+  color: #ffffff;
+  border-color: var(--sapphire-deep);
+}
+
+/* Checklist Sheet */
+.progress-wrap {
+  margin-bottom: 16px;
+}
+
+.progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--sapphire-deep);
+  margin-bottom: 6px;
+}
+
+.progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(11, 28, 54, 0.1);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1e4b8f 0%, #16a34a 100%);
+  transition: width 0.25s;
+}
+
+.cl-zone {
+  margin-bottom: 16px;
+}
+
+.cl-zone__title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sapphire-bright);
+  margin-bottom: 8px;
+}
+
+.cl-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  margin-bottom: 7px;
+  cursor: pointer;
+}
+
+.cl-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #16a34a;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.cl-item.is-done .cl-item__text {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.cl-item__text {
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.cl-item__author {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ice-soft);
+  color: var(--sapphire);
+}
+
+.add-cl-box {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px dashed rgba(30, 75, 143, 0.35);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 14px;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.actions-row > * {
+  flex: 1;
 }
