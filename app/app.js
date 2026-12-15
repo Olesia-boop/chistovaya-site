@@ -1,5 +1,5 @@
 (function () {
-  const STORAGE_KEY = "chistovaya_shift_app_v2";
+  const STORAGE_KEY = "chistovaya_shift_app_v3";
   const WEB_LEADS_KEY = "chistovaya_web_leads_v1";
 
   function createDefaultChecklist() {
@@ -27,11 +27,23 @@
   }
 
   const SEED_DATA = {
+    partners: [
+      { id: "p1", name: "Ильдар (Прораб)", phone: "+7 (917) 301-44-80", role: "Бригада ремонтов", commissionPct: 10, bonusBalance: 4200 },
+      { id: "p2", name: "Карина (Дизайнер)", phone: "+7 (960) 712-90-55", role: "Студия интерьеров", commissionPct: 10, bonusBalance: 2800 }
+    ],
+    inventory: [
+      { id: "kit1", name: "Комплект №1 (Kärcher NT 30 + парогенератор + химия)", holder: "Алина Сафина" },
+      { id: "kit2", name: "Комплект №2 (Bosch GAS + штанга для окон + химия)", holder: "На базе" }
+    ],
+    supplyAlerts: [
+      { id: "a1", text: "Заканчивается кислотное средство от затирки", from: "Алина Сафина", time: "Сегодня, 13:10" }
+    ],
     leads: [
       {
         id: "l1",
         createdAt: "Сегодня, 14:20",
         source: "Калькулятор на сайте",
+        partnerId: null,
         name: "Руслан",
         phone: "+7 (917) 882-14-30",
         type: "Квартира",
@@ -39,17 +51,18 @@
         estimate: "14 900 ₽ — 16 700 ₽",
         suggestedPrice: 15500,
         comment: "ЖК Весна, 4 створки окон, снятие плёнки. Хотим заехать в субботу.",
-        status: "new" // new | visit | converted | rejected
+        status: "new"
       },
       {
         id: "l2",
         createdAt: "Сегодня, 11:05",
-        source: "Форма контактов",
-        name: "Елена (дизайнер)",
+        source: "Партнёр: Карина (Дизайнер)",
+        partnerId: "p2",
+        name: "Елена (клиент дизайнера)",
         phone: "+7 (960) 315-90-12",
         type: "Коттедж",
         area: 145,
-        estimate: "По оценке",
+        estimate: "Партнёрский объект (10%)",
         suggestedPrice: 28000,
         comment: "Коттедж в Салмачах, сдача заказчику 20 декабря. Много панорамных окон.",
         status: "visit"
@@ -71,15 +84,17 @@
         area: 74,
         slots: 3,
         clientPrice: 21500,
+        afterFurniture: true,
+        priorityOnly: true,
+        partnerId: "p1",
         payPerCleaner: 4500,
         expenses: 1500,
         defects: ["Прикипевшая плёнка", "Чёрная матовая сантехника"],
         notes: "5 створок окон + снятие плёнки. Чёрная матовая сантехника — строго без кислоты!",
-        status: "open", // open | done
+        status: "open",
         responses: [
           { cleanerId: "c1", status: "approved", confirmedExit: true },
-          { cleanerId: "c2", status: "approved", confirmedExit: false },
-          { cleanerId: "c4", status: "pending", confirmedExit: false }
+          { cleanerId: "c2", status: "approved", confirmedExit: false }
         ],
         checklist: createDefaultChecklist().map((item, idx) =>
           idx < 4 ? { ...item, done: true } : item
@@ -94,6 +109,9 @@
         area: 52,
         slots: 2,
         clientPrice: 13800,
+        afterFurniture: false,
+        priorityOnly: false,
+        partnerId: null,
         payPerCleaner: 4000,
         expenses: 900,
         defects: ["Царапины на стёклах"],
@@ -108,10 +126,10 @@
   let db = loadData();
   syncWebsiteLeads();
 
-  let currentRole = "manager"; // 'manager' | 'cleaner'
+  let currentRole = "manager"; // 'manager' | 'cleaner' | 'partner'
   let currentTab = "leads";
-  let activeCleanerId = db.cleaners[0]?.id;
-  let activeChecklistOrderId = null;
+  let activeCleanerId = db.cleaners[3]?.id || db.cleaners[0]?.id; // Диана (Новичок) или Алина — легко переключить
+  let activePartnerId = db.partners[0]?.id;
 
   function loadData() {
     try {
@@ -125,7 +143,6 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   }
 
-  // Pull real leads submitted from index.html / v2.html / v3.html in the same browser
   function syncWebsiteLeads() {
     try {
       const raw = localStorage.getItem(WEB_LEADS_KEY);
@@ -161,16 +178,22 @@
     return db.cleaners.find((c) => c.id === id);
   }
 
+  function getPartner(id) {
+    return db.partners.find((p) => p.id === id);
+  }
+
   function approvedCount(order) {
     return order.responses.filter((r) => r.status === "approved").length;
   }
 
   function calcOrderEconomy(order) {
+    const totalClient = (order.clientPrice || 0) + (order.afterFurniture ? 3500 : 0);
     const fot = order.payPerCleaner * order.slots;
     const exp = order.expenses || 0;
-    const profit = (order.clientPrice || 0) - fot - exp;
-    const margin = order.clientPrice > 0 ? Math.round((profit / order.clientPrice) * 100) : 0;
-    return { fot, exp, profit, margin };
+    const partnerBonus = order.partnerId ? Math.round(totalClient * 0.1) : 0;
+    const profit = totalClient - fot - exp - partnerBonus;
+    const margin = totalClient > 0 ? Math.round((profit / totalClient) * 100) : 0;
+    return { totalClient, fot, exp, partnerBonus, profit, margin };
   }
 
   function checklistProgress(order) {
@@ -181,17 +204,28 @@
     return { done, total, pct };
   }
 
-  function renderCleanerPicker() {
+  function renderUserPicker() {
     const picker = document.getElementById("cleaner-picker");
+    const label = document.getElementById("picker-label");
     const sel = document.getElementById("active-cleaner-select");
     if (!picker || !sel) return;
 
     if (currentRole === "cleaner") {
       picker.style.display = "flex";
+      if (label) label.textContent = "Клинер:";
       sel.innerHTML = db.cleaners
         .map(
           (c) =>
             `<option value="${c.id}" ${c.id === activeCleanerId ? "selected" : ""}>${c.name} (${c.level})</option>`
+        )
+        .join("");
+    } else if (currentRole === "partner") {
+      picker.style.display = "flex";
+      if (label) label.textContent = "Партнёр:";
+      sel.innerHTML = db.partners
+        .map(
+          (p) =>
+            `<option value="${p.id}" ${p.id === activePartnerId ? "selected" : ""}>${p.name}</option>`
         )
         .join("");
     } else {
@@ -204,22 +238,31 @@
     if (!nav) return;
 
     const newLeadsCount = db.leads.filter((l) => l.status === "new").length;
+    const alertsCount = (db.supplyAlerts || []).length;
 
-    const items =
-      currentRole === "manager"
-        ? [
-            { id: "leads", label: "Заявки", icon: "📥", badge: newLeadsCount },
-            { id: "orders", label: "Заказы", icon: "📋", badge: 0 },
-            { id: "cleaners", label: "Клинеры", icon: "👥", badge: 0 },
-            { id: "stats", label: "Сводка", icon: "📊", badge: 0 }
-          ]
-        : [
-            { id: "feed", label: "Доступные", icon: "✨", badge: 0 },
-            { id: "myshifts", label: "Мои смены", icon: "🗓", badge: 0 },
-            { id: "income", label: "Доход", icon: "💰", badge: 0 }
-          ];
+    let items = [];
+    if (currentRole === "manager") {
+      items = [
+        { id: "leads", label: "Заявки", icon: "📥", badge: newLeadsCount },
+        { id: "orders", label: "Заказы", icon: "📋", badge: 0 },
+        { id: "cleaners", label: "Клинеры", icon: "👥", badge: 0 },
+        { id: "stats", label: "Сводка", icon: "📊", badge: alertsCount }
+      ];
+    } else if (currentRole === "cleaner") {
+      items = [
+        { id: "feed", label: "Доступные", icon: "✨", badge: 0 },
+        { id: "myshifts", label: "Мои смены", icon: "🗓", badge: 0 },
+        { id: "income", label: "Профиль", icon: "💰", badge: 0 }
+      ];
+    } else {
+      items = [
+        { id: "p-objects", label: "Мои объекты", icon: "🏗", badge: 0 },
+        { id: "p-bonus", label: "Бонусы 10%", icon: "💎", badge: 0 }
+      ];
+    }
 
     nav.classList.toggle("bottom-nav--3", items.length === 3);
+    nav.style.gridTemplateColumns = `repeat(${items.length}, 1fr)`;
 
     if (!items.some((i) => i.id === currentTab)) {
       currentTab = items[0].id;
@@ -256,7 +299,7 @@
 
     const html =
       db.leads.length === 0
-        ? `<div class="empty-state">Заявок пока нет. Оставьте тестовую заявку на сайте «Чистовой», и она появится здесь!</div>`
+        ? `<div class="empty-state">Заявок пока нет. Оставьте заявку на сайте или через кабинет «Партнёр»!</div>`
         : db.leads
             .map((lead) => {
               const st = statusLabels[lead.status] || statusLabels.new;
@@ -291,7 +334,7 @@
                       <button type="button" class="btn btn--primary btn--sm" data-lead-convert="${lead.id}">Перенести в заказ →</button>
                       ${
                         lead.status !== "rejected"
-                          ? `<button type="button" class="btn btn--danger btn--sm" style="flex:0;" data-lead-reject="${lead.id}" title="Отказ">×</button>`
+                          ? `<button type="button" class="btn btn--danger btn--sm" style="flex:0;" data-lead-reject="${lead.id}">×</button>`
                           : ""
                       }
                     </div>
@@ -305,10 +348,10 @@
 
     return `
       <div class="section-header">
-        <h1>Заявки с сайта (${db.leads.length})</h1>
+        <h1>Заявки (${db.leads.length})</h1>
       </div>
       <p style="margin: 0 0 14px; font-size: 0.83rem; color: var(--ink-muted);">
-        Любая заявка, отправленная с сайта «Чистовой» в этом браузере, автоматически попадает сюда.
+        Сюда падают заявки с сайта «Чистовой» и объекты, переданные партнёрами (прорабами и дизайнерами).
       </p>
       ${html}
     `;
@@ -323,10 +366,11 @@
         const isDone = order.status === "done";
         const econ = calcOrderEconomy(order);
         const prog = checklistProgress(order);
+        const partner = order.partnerId ? getPartner(order.partnerId) : null;
 
         const responsesHtml =
           order.responses.length === 0
-            ? `<div style="font-size: 0.82rem; color: var(--ink-muted);">Пока нет откликов. Переключитесь в режим «Клинер», чтобы протестировать отклик.</div>`
+            ? `<div style="font-size: 0.82rem; color: var(--ink-muted);">Пока нет откликов.</div>`
             : order.responses
                 .map((resp) => {
                   const cl = getCleaner(resp.cleanerId);
@@ -364,20 +408,21 @@
                 <h3 class="card__title">${order.district}</h3>
                 <div class="card__sub">${order.datetime} · ${order.type} ${order.area} м²</div>
               </div>
-              <div class="pay-badge tabular">${formatMoney(order.clientPrice)}</div>
+              <div class="pay-badge tabular">${formatMoney(econ.totalClient)}</div>
             </div>
 
             <div class="meta-row">
               <span class="pill ${isDone ? "pill--full" : isFull ? "pill--full" : "pill--open"}">
                 ${isDone ? "✓ Объект сдан" : isFull ? `Бригада собрана (${appCnt}/${order.slots})` : `Набор: ${appCnt}/${order.slots}`}
               </span>
-              <span class="meta-chip tabular">Клинеру: ${formatMoney(order.payPerCleaner)}</span>
+              ${order.priorityOnly ? `<span class="pill pill--warn">⭐ Ранний доступ</span>` : ""}
+              ${order.afterFurniture ? `<span class="meta-chip">+ Выезд после мебели</span>` : ""}
+              ${partner ? `<span class="meta-chip">🤝 ${partner.name} (10%)</span>` : ""}
             </div>
 
-            <!-- Manager-only Economy -->
             <div class="econ-box">
               <div><small>ФОТ (${order.slots} чел.)</small><strong class="tabular">${formatMoney(econ.fot)}</strong></div>
-              <div><small>Расходы</small><strong class="tabular">${formatMoney(econ.exp)}</strong></div>
+              <div><small>Расх. + партн.</small><strong class="tabular">${formatMoney(econ.exp + econ.partnerBonus)}</strong></div>
               <div><small>Прибыль (${econ.margin}%)</small><strong class="tabular profit-ok">${formatMoney(econ.profit)}</strong></div>
             </div>
 
@@ -392,9 +437,12 @@
               <button type="button" class="btn btn--ice btn--sm" data-open-checklist="${order.id}">
                 ✓ Чек-лист (${prog.done}/${prog.total})
               </button>
+              <button type="button" class="btn btn--ghost btn--sm" data-open-report="${order.id}">
+                📄 Отчёт клиенту
+              </button>
               ${
                 !isDone
-                  ? `<button type="button" class="btn btn--ok btn--sm" data-complete-order="${order.id}">Сдать объект</button>`
+                  ? `<button type="button" class="btn btn--ok btn--sm" data-complete-order="${order.id}">Сдать</button>`
                   : ""
               }
             </div>
@@ -445,45 +493,81 @@
         <h1>База клинеров (${db.cleaners.length})</h1>
         <button type="button" class="btn btn--primary btn--sm" id="open-cleaner-modal">+ Добавить</button>
       </div>
-      <p style="margin: 0 0 14px; font-size: 0.85rem; color: var(--ink-muted);">
-        Закрытый список проверенных исполнителей с Авито, Профи.ру и рекомендаций.
-      </p>
       ${listHtml}
     `;
   }
 
-  // --- MANAGER: STATS ---
+  // --- MANAGER: STATS + INVENTORY ---
   function renderManagerStats() {
-    const totalRevenue = db.orders.reduce((s, o) => s + (o.clientPrice || 0), 0);
-    const totalFOT = db.orders.reduce((s, o) => s + o.payPerCleaner * o.slots, 0);
-    const totalExp = db.orders.reduce((s, o) => s + (o.expenses || 0), 0);
-    const totalProfit = totalRevenue - totalFOT - totalExp;
-    const avgMargin = totalRevenue > 0 ? Math.round((totalProfit / totalRevenue) * 100) : 0;
-    const doneCount = db.orders.filter((o) => o.status === "done").length;
+    const totals = db.orders.reduce(
+      (acc, o) => {
+        const e = calcOrderEconomy(o);
+        acc.rev += e.totalClient;
+        acc.fot += e.fot;
+        acc.exp += e.exp + e.partnerBonus;
+        acc.profit += e.profit;
+        return acc;
+      },
+      { rev: 0, fot: 0, exp: 0, profit: 0 }
+    );
+    const avgMargin = totals.rev > 0 ? Math.round((totals.profit / totals.rev) * 100) : 0;
+    const holderOptions = ["На базе", ...db.cleaners.map((c) => c.name)];
+
+    const alertsHtml =
+      (db.supplyAlerts || []).length === 0
+        ? `<div style="font-size: 0.84rem; color: var(--ink-muted);">Сигналов по химии и расходникам нет — всё в наличии.</div>`
+        : db.supplyAlerts
+            .map(
+              (a) => `
+          <div class="alert-pill">
+            <div><strong>⚠️ ${a.text}</strong><br/><small>${a.from} · ${a.time}</small></div>
+            <button type="button" class="btn btn--ghost btn--sm" data-resolve-alert="${a.id}">Куплено ✓</button>
+          </div>
+        `
+            )
+            .join("");
+
+    const kitsHtml = (db.inventory || [])
+      .map(
+        (kit) => `
+      <div class="applicant-row" style="flex-direction: column; align-items: stretch; gap: 8px;">
+        <div style="font-size: 0.86rem; font-weight: 600; color: var(--sapphire-deep);">${kit.name}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <small style="color:var(--ink-muted);">У кого сейчас:</small>
+          <select class="input" style="width:auto;padding:6px 10px;font-size:0.82rem;" data-kit-holder="${kit.id}">
+            ${holderOptions.map((h) => `<option value="${h}" ${kit.holder === h ? "selected" : ""}>${h}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+    `
+      )
+      .join("");
 
     return `
-      <div class="section-header"><h1>Финансы и сводка</h1></div>
+      <div class="section-header"><h1>Финансы и инвентарь</h1></div>
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-card__val tabular">${formatMoney(totalRevenue)}</div>
+          <div class="kpi-card__val tabular">${formatMoney(totals.rev)}</div>
           <div class="kpi-card__lbl">Выручка</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-card__val tabular" style="color:#15803d;">${formatMoney(totalProfit)}</div>
+          <div class="kpi-card__val tabular" style="color:#15803d;">${formatMoney(totals.profit)}</div>
           <div class="kpi-card__lbl">Прибыль (${avgMargin}%)</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-card__val tabular">${doneCount} / ${db.orders.length}</div>
-          <div class="kpi-card__lbl">Сдано объектов</div>
+          <div class="kpi-card__val tabular">${formatMoney(totals.fot)}</div>
+          <div class="kpi-card__lbl">ФОТ бригадам</div>
         </div>
       </div>
+
       <div class="card">
-        <h3 class="card__title">Структура расходов по заказам</h3>
-        <div class="meta-row" style="margin-top: 12px;">
-          <span class="meta-chip tabular">ФОТ бригадам: <strong>${formatMoney(totalFOT)}</strong></span>
-          <span class="meta-chip tabular">Химия и логистика: <strong>${formatMoney(totalExp)}</strong></span>
-          <span class="meta-chip tabular">Новых заявок: <strong>${db.leads.filter((l) => l.status === "new").length}</strong></span>
-        </div>
+        <h3 class="card__title" style="margin-bottom: 10px;">Сигналы по химии и расходникам</h3>
+        ${alertsHtml}
+      </div>
+
+      <div class="card">
+        <h3 class="card__title" style="margin-bottom: 10px;">Комплекты техники (кто забрал)</h3>
+        ${kitsHtml}
       </div>
     `;
   }
@@ -491,6 +575,7 @@
   // --- CLEANER: FEED ---
   function renderCleanerFeed() {
     const cleaner = getCleaner(activeCleanerId);
+    const isNovice = cleaner.level === "Новичок";
     const available = db.orders.filter((o) => {
       if (o.status === "done") return false;
       const resp = o.responses.find((r) => r.cleanerId === cleaner.id);
@@ -506,14 +591,17 @@
               const appCnt = approvedCount(order);
               const left = Math.max(0, order.slots - appCnt);
               const resp = order.responses.find((r) => r.cleanerId === cleaner.id);
+              const lockedByPriority = order.priorityOnly && isNovice && !resp;
 
               let actionBtn = `<button type="button" class="btn btn--primary btn--full" data-apply="${order.id}">Откликнуться на смену</button>`;
-              if (resp?.status === "pending") {
+              if (lockedByPriority) {
+                actionBtn = `<div class="pill pill--warn" style="width:100%;justify-content:center;padding:10px;text-align:center;">⏳ Ранний доступ (первые 2 ч для Проверенных и Бригадиров)</div>`;
+              } else if (resp?.status === "pending") {
                 actionBtn = `<button type="button" class="btn btn--ghost btn--full" data-cancel-apply="${order.id}">Отклик отправлен · Отозвать</button>`;
               } else if (resp?.status === "approved") {
                 actionBtn = `<div class="pill pill--full" style="width:100%;justify-content:center;padding:10px;">✓ Вы утверждены на этот объект</div>`;
               } else if (resp?.status === "rejected") {
-                actionBtn = `<div class="pill" style="width:100%;justify-content:center;padding:10px;background:#f1f5f9;color:#64748b;">Руководитель выбрал другой состав</div>`;
+                actionBtn = `<div class="pill" style="width:100%;justify-content:center;padding:10px;background:#f1f5f9;color:#64748b;">Выбран другой состав</div>`;
               }
 
               return `
@@ -537,7 +625,7 @@
                     ${
                       resp?.status === "approved"
                         ? `<strong>Точный адрес:</strong> ${order.address}`
-                        : "🔒 Точный адрес откроется сразу после утверждения руководителем"
+                        : "🔒 Точный адрес откроется после утверждения руководителем"
                     }
                   </div>
 
@@ -618,11 +706,11 @@
     return `<div class="section-header"><h1>Мои смены (${mine.length})</h1></div>${html}`;
   }
 
-  // --- CLEANER: INCOME ---
+  // --- CLEANER: PROFILE + SUPPLY ALERT ---
   function renderCleanerIncome() {
     const c = getCleaner(activeCleanerId);
     return `
-      <div class="section-header"><h1>Мой профиль и доход</h1></div>
+      <div class="section-header"><h1>Мой профиль</h1></div>
       <div class="card">
         <div class="card__top">
           <div>
@@ -646,12 +734,186 @@
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <h3 class="card__title" style="margin-bottom: 8px;">Сообщить о расходниках</h3>
+        <p class="card__sub" style="margin-bottom: 12px;">Если на объекте заканчивается химия, лезвия или мешки — отправьте сигнал руководителю в 1 клик.</p>
+        <form class="form-grid" id="cleaner-alert-form">
+          <input type="text" name="text" class="input" placeholder="Например: закончились мешки для Kärcher и антискотч" required />
+          <button type="submit" class="btn btn--danger btn--full">⚠️ Сообщить руководителю</button>
+        </form>
+      </div>
     `;
   }
 
-  // --- CHECKLIST MODAL (SHARED MANAGER + APPROVED CLEANER) ---
+  // --- PARTNER VIEWS ---
+  function renderPartnerObjects() {
+    const partner = getPartner(activePartnerId);
+    const myLeads = db.leads.filter((l) => l.partnerId === partner.id);
+    const myOrders = db.orders.filter((o) => o.partnerId === partner.id);
+
+    const leadCards = myLeads
+      .map((l) => {
+        const stMap = { new: "Новая (ждёт звонка)", visit: "Назначен выезд", converted: "Взята в работу", rejected: "Отказ клиента" };
+        return `
+          <article class="card">
+            <div class="card__top">
+              <div>
+                <h3 class="card__title">${l.name}</h3>
+                <div class="card__sub">${l.type} ${l.area} м² · ${l.createdAt}</div>
+              </div>
+              <span class="pill pill--open">${stMap[l.status] || "В обработке"}</span>
+            </div>
+            ${l.comment ? `<div class="address-box">${l.comment}</div>` : ""}
+          </article>
+        `;
+      })
+      .join("");
+
+    const orderCards = myOrders
+      .map((o) => {
+        const econ = calcOrderEconomy(o);
+        return `
+          <article class="card">
+            <div class="card__top">
+              <div>
+                <h3 class="card__title">${o.district}</h3>
+                <div class="card__sub">${o.datetime} · ${o.type} ${o.area} м²</div>
+              </div>
+              <div class="pay-badge tabular">+${formatMoney(econ.partnerBonus)}</div>
+            </div>
+            <span class="pill ${o.status === "done" ? "pill--full" : "pill--warn"}">
+              ${o.status === "done" ? "✓ Объект сдан — бонус начислен" : "Уборка запланирована / в работе"}
+            </span>
+          </article>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="section-header">
+        <h1>Партнёрский кабинет</h1>
+        <button type="button" class="btn btn--primary btn--sm" id="open-partner-lead-modal">+ Передать объект</button>
+      </div>
+      <p style="margin: 0 0 14px; font-size: 0.84rem; color: var(--ink-muted);">
+        Передайте клиента после ремонта в «Чистовую» — мы аккуратно сдадим объект, а вы получите <strong>10% бонус</strong> сразу после оплаты.
+      </p>
+      ${orderCards}
+      ${leadCards || (!orderCards ? `<div class="empty-state">Вы ещё не передавали объекты. Нажмите «+ Передать объект».</div>` : "")}
+    `;
+  }
+
+  function renderPartnerBonus() {
+    const p = getPartner(activePartnerId);
+    const totalPending = db.orders
+      .filter((o) => o.partnerId === p.id && o.status !== "done")
+      .reduce((s, o) => s + calcOrderEconomy(o).partnerBonus, 0);
+
+    return `
+      <div class="section-header"><h1>Мои бонусы (10%)</h1></div>
+      <div class="card">
+        <div class="card__top">
+          <div>
+            <h3 class="card__title">${p.name}</h3>
+            <div class="card__sub">${p.role} · ${p.phone}</div>
+          </div>
+          <span class="pill pill--full">Ставка 10%</span>
+        </div>
+        <div class="kpi-grid" style="margin-top: 14px; margin-bottom: 0; grid-template-columns: 1fr 1fr;">
+          <div class="kpi-card">
+            <div class="kpi-card__val tabular" style="color:#15803d;">${formatMoney(p.bonusBalance)}</div>
+            <div class="kpi-card__lbl">Доступно к выплате</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__val tabular">${formatMoney(totalPending)}</div>
+            <div class="kpi-card__lbl">Ожидается по заказам</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // --- CLIENT REPORT / PDF MODAL ---
+  function renderReportModal(orderId) {
+    const order = db.orders.find((o) => o.id === orderId);
+    const body = document.getElementById("report-sheet-body");
+    const modal = document.getElementById("report-modal");
+    if (!order || !body || !modal) return;
+
+    const econ = calcOrderEconomy(order);
+    const prog = checklistProgress(order);
+    const doneItems = (order.checklist || []).filter((i) => i.done);
+
+    body.innerHTML = `
+      <div class="sheet__head">
+        <h2>Отчёт для клиента</h2>
+        <button type="button" class="sheet__close" id="close-report-btn">×</button>
+      </div>
+
+      <div class="report-doc" id="printable-report">
+        <div class="report-doc__head">
+          <div>
+            <div class="report-doc__brand">ЧИСТОВАЯ</div>
+            <small style="color:#52637a;">Клининг после ремонта · Казань</small>
+          </div>
+          <div style="text-align:right;font-size:0.8rem;">
+            <strong>Смета и Акт объекта</strong><br/>
+            <span>${order.datetime}</span>
+          </div>
+        </div>
+
+        <div class="report-doc__section">
+          <h4>Объект и стоимость</h4>
+          <div><strong>Адрес:</strong> ${order.district}, ${order.address}</div>
+          <div><strong>Параметры:</strong> ${order.type}, ${order.area} м²</div>
+          ${order.afterFurniture ? `<div><strong>Опция:</strong> + Контрольный выезд после сборки мебели (+3 500 ₽)</div>` : ""}
+          <div style="margin-top:6px;font-size:1rem;"><strong>Итоговая стоимость: ${formatMoney(econ.totalClient)}</strong></div>
+        </div>
+
+        <div class="report-doc__section">
+          <h4>Акт осмотра ДО начала работ</h4>
+          <div>${order.defects?.length ? order.defects.join(" · ") : "Существенных дефектов строителей не зафиксировано."}</div>
+          ${order.notes ? `<div style="margin-top:4px;color:#52637a;">Примечание: ${order.notes}</div>` : ""}
+        </div>
+
+        <div class="report-doc__section" style="margin-bottom:0;">
+          <h4>Контроль качества (${prog.done} из ${prog.total} пунктов · ${prog.pct}%)</h4>
+          ${
+            doneItems.length > 0
+              ? `<ul style="margin:4px 0 0;padding-left:18px;">${doneItems.map((i) => `<li>${i.text}</li>`).join("")}</ul>`
+              : `<div style="color:#52637a;">Пункты чек-листа заполняются в процессе уборки и приёмки.</div>`
+          }
+        </div>
+      </div>
+
+      <div class="actions-row no-print">
+        <button type="button" class="btn btn--primary btn--sm" id="copy-report-text">📋 Скопировать в мессенджер</button>
+        <button type="button" class="btn btn--ice btn--sm" id="print-report-pdf">🖨 Скачать PDF / Печать</button>
+      </div>
+    `;
+
+    modal.classList.add("is-open");
+
+    document.getElementById("close-report-btn")?.addEventListener("click", () => modal.classList.remove("is-open"));
+    document.getElementById("print-report-pdf")?.addEventListener("click", () => window.print());
+    document.getElementById("copy-report-text")?.addEventListener("click", () => {
+      const msg = [
+        `ЧИСТОВАЯ · Клининг после ремонта (Казань)`,
+        `Объект: ${order.district} (${order.type}, ${order.area} м²)`,
+        `Дата: ${order.datetime}`,
+        `Итоговая смета: ${formatMoney(econ.totalClient)}${order.afterFurniture ? " (вкл. выезд после мебели)" : ""}`,
+        `Акт осмотра ДО: ${order.defects?.length ? order.defects.join(", ") : "без замечаний"}`,
+        `Чек-лист качества: выполнено ${prog.done} из ${prog.total} пунктов (${prog.pct}%)`
+      ].join("\n");
+      navigator.clipboard?.writeText(msg).then(
+        () => showToast("Текст отчёта скопирован — можно вставить в WhatsApp / Telegram!"),
+        () => showToast("Скопируйте текст из карточки выше")
+      );
+    });
+  }
+
+  // --- CHECKLIST MODAL ---
   function renderChecklistModal(orderId) {
-    activeChecklistOrderId = orderId;
     const order = db.orders.find((o) => o.id === orderId);
     const body = document.getElementById("checklist-sheet-body");
     const modal = document.getElementById("checklist-modal");
@@ -734,9 +996,7 @@
 
     modal.classList.add("is-open");
 
-    document.getElementById("close-checklist-btn")?.addEventListener("click", () => {
-      modal.classList.remove("is-open");
-    });
+    document.getElementById("close-checklist-btn")?.addEventListener("click", () => modal.classList.remove("is-open"));
 
     body.querySelectorAll("[data-toggle-cl]").forEach((cb) => {
       cb.addEventListener("change", () => {
@@ -759,13 +1019,7 @@
           ? "Добавил руководитель"
           : `Добавил клинер: ${getCleaner(activeCleanerId)?.name || "Исполнитель"}`;
 
-      order.checklist.push({
-        id: "cl" + Date.now(),
-        zone,
-        text,
-        done: false,
-        addedBy: author
-      });
+      order.checklist.push({ id: "cl" + Date.now(), zone, text, done: false, addedBy: author });
       saveData();
       showToast("Пункт добавлен в чек-лист объекта");
       renderChecklistModal(orderId);
@@ -782,6 +1036,8 @@
     const order = db.orders.find((o) => o.id === orderId);
     if (!order || order.status === "done") return;
     order.status = "done";
+    const econ = calcOrderEconomy(order);
+
     order.responses
       .filter((r) => r.status === "approved")
       .forEach((r) => {
@@ -791,8 +1047,14 @@
           cl.earnedMonth += order.payPerCleaner;
         }
       });
+
+    if (order.partnerId) {
+      const p = getPartner(order.partnerId);
+      if (p) p.bonusBalance += econ.partnerBonus;
+    }
+
     saveData();
-    showToast("Объект сдан! Прибыль зафиксирована, клинерам начислена оплата");
+    showToast("Объект сдан! Прибыль зафиксирована, клинерам и партнёру начислены выплаты");
     render();
   }
 
@@ -800,13 +1062,15 @@
     const form = document.getElementById("new-order-form");
     const box = document.getElementById("form-margin-preview");
     if (!form || !box) return;
-    const clientPrice = Number(form.elements.clientPrice.value) || 0;
+    const basePrice = Number(form.elements.clientPrice.value) || 0;
+    const afterFurn = form.elements.afterFurniture?.checked ? 3500 : 0;
+    const totalClient = basePrice + afterFurn;
     const pay = Number(form.elements.payPerCleaner.value) || 0;
     const slots = Number(form.elements.slots.value) || 1;
     const exp = Number(form.elements.expenses.value) || 0;
     const fot = pay * slots;
-    const profit = clientPrice - fot - exp;
-    const margin = clientPrice > 0 ? Math.round((profit / clientPrice) * 100) : 0;
+    const profit = totalClient - fot - exp;
+    const margin = totalClient > 0 ? Math.round((profit / totalClient) * 100) : 0;
 
     box.innerHTML = `
       <div><small>ФОТ бригады</small><strong class="tabular">${formatMoney(fot)}</strong></div>
@@ -845,14 +1109,17 @@
     document.getElementById("open-cleaner-modal")?.addEventListener("click", () => {
       document.getElementById("cleaner-modal").classList.add("is-open");
     });
+    document.getElementById("open-partner-lead-modal")?.addEventListener("click", () => {
+      document.getElementById("partner-lead-modal").classList.add("is-open");
+    });
 
-    // Lead actions
+    // Leads
     document.querySelectorAll("[data-lead-visit]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const lead = db.leads.find((l) => l.id === btn.dataset.leadVisit);
         if (lead) lead.status = "visit";
         saveData();
-        showToast("Статус обновлён: Назначен выезд на оценку");
+        showToast("Статус: Назначен выезд на оценку");
         render();
       });
     });
@@ -874,29 +1141,68 @@
       });
     });
 
-    // Checklist & Complete order
+    // Checklist, Report & Complete
     document.querySelectorAll("[data-open-checklist]").forEach((btn) => {
       btn.addEventListener("click", () => renderChecklistModal(btn.dataset.openChecklist));
     });
-
+    document.querySelectorAll("[data-open-report]").forEach((btn) => {
+      btn.addEventListener("click", () => renderReportModal(btn.dataset.openReport));
+    });
     document.querySelectorAll("[data-complete-order]").forEach((btn) => {
       btn.addEventListener("click", () => completeOrder(btn.dataset.completeOrder));
     });
 
-    // Approve / Reject cleaner
+    // Inventory & Supply Alerts
+    document.querySelectorAll("[data-kit-holder]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const kit = db.inventory.find((k) => k.id === sel.dataset.kitHolder);
+        if (kit) kit.holder = sel.value;
+        saveData();
+        showToast(`Комплект закреплён: ${sel.value}`);
+      });
+    });
+
+    document.querySelectorAll("[data-resolve-alert]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        db.supplyAlerts = db.supplyAlerts.filter((a) => a.id !== btn.dataset.resolveAlert);
+        saveData();
+        showToast("Сигнал закрыт");
+        render();
+      });
+    });
+
+    document.getElementById("cleaner-alert-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const text = fd.get("text").toString().trim();
+      if (!text) return;
+      const now = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      db.supplyAlerts.unshift({
+        id: "a" + Date.now(),
+        text,
+        from: getCleaner(activeCleanerId)?.name || "Клинер",
+        time: `Сегодня, ${now}`
+      });
+      saveData();
+      e.target.reset();
+      showToast("Сигнал отправлен руководителю в «Сводку»!");
+      render();
+    });
+
+    // Approve / Reject
     document.querySelectorAll("[data-approve]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const [orderId, cleanerId] = btn.dataset.approve.split(":");
         const order = db.orders.find((o) => o.id === orderId);
         if (!order) return;
         if (approvedCount(order) >= order.slots) {
-          showToast("Все места на этот заказ уже заняты");
+          showToast("Все места на заказ заняты");
           return;
         }
         const resp = order.responses.find((r) => r.cleanerId === cleanerId);
         if (resp) resp.status = "approved";
         saveData();
-        showToast("Клинер утверждён — ему открылись адрес и чек-лист");
+        showToast("Клинер утверждён — открылись адрес и чек-лист");
         render();
       });
     });
@@ -948,7 +1254,7 @@
         if (resp) {
           resp.confirmedExit = true;
           saveData();
-          showToast("Выход подтверждён — ждём вас на объекте!");
+          showToast("Выход подтверждён!");
           render();
         }
       });
@@ -956,7 +1262,7 @@
   }
 
   function render() {
-    renderCleanerPicker();
+    renderUserPicker();
     renderBottomNav();
 
     const root = document.getElementById("app-content");
@@ -967,10 +1273,13 @@
       else if (currentTab === "orders") root.innerHTML = renderManagerOrders();
       else if (currentTab === "cleaners") root.innerHTML = renderManagerCleaners();
       else root.innerHTML = renderManagerStats();
-    } else {
+    } else if (currentRole === "cleaner") {
       if (currentTab === "feed") root.innerHTML = renderCleanerFeed();
       else if (currentTab === "myshifts") root.innerHTML = renderCleanerMyShifts();
       else root.innerHTML = renderCleanerIncome();
+    } else {
+      if (currentTab === "p-objects") root.innerHTML = renderPartnerObjects();
+      else root.innerHTML = renderPartnerBonus();
     }
 
     bindDynamicEvents();
@@ -981,13 +1290,14 @@
       btn.addEventListener("click", () => {
         currentRole = btn.dataset.role;
         document.querySelectorAll("[data-role]").forEach((b) => b.classList.toggle("is-active", b === btn));
-        currentTab = currentRole === "manager" ? "leads" : "feed";
+        currentTab = currentRole === "manager" ? "leads" : currentRole === "cleaner" ? "feed" : "p-objects";
         render();
       });
     });
 
     document.getElementById("active-cleaner-select")?.addEventListener("change", (e) => {
-      activeCleanerId = e.target.value;
+      if (currentRole === "cleaner") activeCleanerId = e.target.value;
+      else if (currentRole === "partner") activePartnerId = e.target.value;
       render();
     });
 
@@ -1013,8 +1323,9 @@
       btn.addEventListener("click", () => btn.classList.toggle("is-selected"));
     });
 
-    ["clientPrice", "payPerCleaner", "slots", "expenses"].forEach((name) => {
+    ["clientPrice", "payPerCleaner", "slots", "expenses", "afterFurniture"].forEach((name) => {
       document.querySelector(`#new-order-form [name="${name}"]`)?.addEventListener("input", updateFormMarginPreview);
+      document.querySelector(`#new-order-form [name="${name}"]`)?.addEventListener("change", updateFormMarginPreview);
     });
 
     // Submit New Order
@@ -1022,11 +1333,12 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       const leadId = fd.get("leadId").toString();
+      const lead = leadId ? db.leads.find((l) => l.id === leadId) : null;
       const defects = Array.from(document.querySelectorAll("#defect-tags .tag-toggle.is-selected")).map(
         (b) => b.dataset.defect
       );
 
-      const newOrder = {
+      db.orders.unshift({
         id: "o" + Date.now(),
         district: fd.get("district").toString().trim(),
         address: fd.get("address").toString().trim(),
@@ -1035,6 +1347,9 @@
         area: Number(fd.get("area")),
         slots: Number(fd.get("slots")),
         clientPrice: Number(fd.get("clientPrice")),
+        afterFurniture: Boolean(fd.get("afterFurniture")),
+        priorityOnly: Boolean(fd.get("priorityOnly")),
+        partnerId: lead?.partnerId || null,
         payPerCleaner: Number(fd.get("payPerCleaner")),
         expenses: Number(fd.get("expenses")) || 0,
         defects,
@@ -1042,20 +1357,15 @@
         status: "open",
         responses: [],
         checklist: createDefaultChecklist()
-      };
+      });
 
-      db.orders.unshift(newOrder);
-
-      if (leadId) {
-        const lead = db.leads.find((l) => l.id === leadId);
-        if (lead) lead.status = "converted";
-      }
+      if (lead) lead.status = "converted";
 
       saveData();
       e.target.reset();
       document.getElementById("order-modal").classList.remove("is-open");
       currentTab = "orders";
-      showToast("Заказ опубликован — клинеры видят его в ленте!");
+      showToast("Заказ опубликован для клинеров!");
       render();
     });
 
@@ -1076,7 +1386,37 @@
       saveData();
       e.target.reset();
       document.getElementById("cleaner-modal").classList.remove("is-open");
-      showToast("Клинер добавлен в закрытую базу");
+      showToast("Клинер добавлен в базу");
+      render();
+    });
+
+    // Submit Partner Lead
+    document.getElementById("partner-lead-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const partner = getPartner(activePartnerId);
+      const now = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      const area = Number(fd.get("area")) || 65;
+
+      db.leads.unshift({
+        id: "pl" + Date.now(),
+        createdAt: `Сегодня, ${now}`,
+        source: `Партнёр: ${partner.name}`,
+        partnerId: partner.id,
+        name: fd.get("name").toString().trim(),
+        phone: fd.get("phone").toString().trim(),
+        type: fd.get("type").toString(),
+        area,
+        estimate: "Партнёрский объект (10%)",
+        suggestedPrice: Math.round((area * 185) / 500) * 500,
+        comment: fd.get("comment").toString().trim(),
+        status: "new"
+      });
+
+      saveData();
+      e.target.reset();
+      document.getElementById("partner-lead-modal").classList.remove("is-open");
+      showToast("Объект передан в «Чистовую»! Заявка уже у руководителя");
       render();
     });
   }

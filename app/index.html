@@ -37,11 +37,12 @@
       <div class="role-switch" role="tablist" aria-label="Выбор роли">
         <button type="button" class="role-btn is-active" data-role="manager">Руководитель</button>
         <button type="button" class="role-btn" data-role="cleaner">Клинер</button>
+        <button type="button" class="role-btn" data-role="partner">Партнёр</button>
       </div>
 
       <div class="cleaner-picker" id="cleaner-picker" style="display: none;">
-        <span>Вы вошли как:</span>
-        <select id="active-cleaner-select" aria-label="Выбор клинера"></select>
+        <span id="picker-label">Вы вошли как:</span>
+        <select id="active-cleaner-select" aria-label="Выбор пользователя"></select>
       </div>
     </header>
 
@@ -110,6 +111,16 @@
           <input type="number" name="expenses" class="input" value="1000" min="0" step="100" required />
         </div>
 
+        <label class="check-toggle">
+          <input type="checkbox" name="afterFurniture" />
+          <span><strong>+ Контрольный выезд после мебели (+3 500 ₽ к чеку)</strong></span>
+        </label>
+
+        <label class="check-toggle">
+          <input type="checkbox" name="priorityOnly" checked />
+          <span><strong>Ранний доступ:</strong> первые 2 часа видят только «Проверенные» и «Бригадиры»</span>
+        </label>
+
         <div class="econ-box" id="form-margin-preview">
           <div><small>ФОТ бригады</small><strong class="tabular">9 000 ₽</strong></div>
           <div><small>Чистая прибыль</small><strong class="tabular profit-ok">4 500 ₽</strong></div>
@@ -140,6 +151,50 @@
   <!-- Checklist Bottom Sheet (Manager & Approved Cleaner) -->
   <div class="modal-backdrop" id="checklist-modal">
     <div class="sheet" id="checklist-sheet-body"></div>
+  </div>
+
+  <!-- Client Report / PDF Modal -->
+  <div class="modal-backdrop" id="report-modal">
+    <div class="sheet" id="report-sheet-body"></div>
+  </div>
+
+  <!-- Partner Transfer Lead Modal -->
+  <div class="modal-backdrop" id="partner-lead-modal">
+    <div class="sheet">
+      <div class="sheet__head">
+        <h2>Передать объект в «Чистовую»</h2>
+        <button type="button" class="sheet__close" data-close-sheet>×</button>
+      </div>
+      <form class="form-grid" id="partner-lead-form">
+        <div class="field-group">
+          <label>Имя заказчика</label>
+          <input type="text" name="name" class="input" placeholder="Например: Алексей" required />
+        </div>
+        <div class="field-group">
+          <label>Телефон заказчика</label>
+          <input type="tel" name="phone" class="input" placeholder="+7 (917) 000-00-00" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label>Тип объекта</label>
+            <select name="type" class="input">
+              <option value="Квартира">Квартира</option>
+              <option value="Коттедж">Коттедж</option>
+              <option value="Коммерция">Коммерция</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Примерная площадь (м²)</label>
+            <input type="number" name="area" class="input" value="70" min="15" max="1000" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>ЖК / район и когда заканчиваете ремонт</label>
+          <textarea name="comment" rows="2" class="input" placeholder="Например: ЖК Арт Сити, сдаём ремонт в пятницу, нужны окна"></textarea>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full">Передать заказчика (+10% бонус)</button>
+      </form>
+    </div>
   </div>
 
   <!-- Add Cleaner Bottom Sheet (Manager) -->

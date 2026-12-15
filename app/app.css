@@ -130,8 +130,8 @@ textarea {
 /* Role Switcher */
 .role-switch {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
   background: rgba(255, 255, 255, 0.08);
   padding: 4px;
   border-radius: 12px;
@@ -140,10 +140,10 @@ textarea {
 .role-btn {
   border: 0;
   border-radius: 9px;
-  padding: 9px 10px;
+  padding: 9px 6px;
   background: transparent;
   color: #b4c7e0;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
@@ -779,4 +779,102 @@ textarea {
 
 .actions-row > * {
   flex: 1;
+}
+
+/* Client Report Preview & Print */
+.report-doc {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
+  color: #0f1b2d;
+}
+
+.report-doc__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #0b1c36;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.report-doc__brand {
+  font-family: "Tenor Sans", Georgia, serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  color: #0b1c36;
+}
+
+.report-doc__section {
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+}
+
+.report-doc__section h4 {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #1e4b8f;
+}
+
+.check-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 28, 54, 0.14);
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.check-toggle input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--sapphire-bright);
+  flex-shrink: 0;
+}
+
+.alert-pill {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .app-shell,
+  .toast,
+  .sheet__head,
+  .no-print {
+    display: none !important;
+  }
+  .modal-backdrop.is-open {
+    position: static;
+    background: #ffffff;
+    display: block;
+  }
+  .sheet {
+    max-height: none;
+    box-shadow: none;
+    padding: 0;
+    background: #ffffff;
+  }
+  .report-doc {
+    border: 0;
+    padding: 0;
+  }
 }
