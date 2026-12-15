@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Чистовая — Веб-приложение для бригад</title>
+  <meta name="theme-color" content="#0b1c36" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Tenor+Sans&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar with Role Switcher -->
+    <header class="topbar">
+      <div class="topbar__row">
+        <div class="brand">
+          <div class="brand__logo" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20V6a2 2 0 0 1 2-2h14" />
+              <path d="M9 15l3 3 8-8" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand__title">Чистовая</div>
+            <div class="brand__sub">Биржа смен · Казань</div>
+          </div>
+        </div>
+        <button type="button" class="reset-btn" id="reset-demo-btn">Сбросить демо</button>
+      </div>
+
+      <div class="role-switch" role="tablist" aria-label="Выбор роли">
+        <button type="button" class="role-btn is-active" data-role="manager">Руководитель</button>
+        <button type="button" class="role-btn" data-role="cleaner">Клинер</button>
+      </div>
+
+      <div class="cleaner-picker" id="cleaner-picker" style="display: none;">
+        <span>Вы вошли как:</span>
+        <select id="active-cleaner-select" aria-label="Выбор клинера"></select>
+      </div>
+    </header>
+
+    <!-- Dynamic App Content -->
+    <main class="content" id="app-content"></main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Навигация приложения"></nav>
+  </div>
+
+  <!-- Create Order Bottom Sheet (Manager) -->
+  <div class="modal-backdrop" id="order-modal">
+    <div class="sheet">
+      <div class="sheet__head">
+        <h2>Новый заказ для бригады</h2>
+        <button type="button" class="sheet__close" data-close-sheet>×</button>
+      </div>
+      <form class="form-grid" id="new-order-form">
+        <div class="field-group">
+          <label>Район / ЖК (видно всем до утверждения)</label>
+          <input type="text" name="district" class="input" placeholder="Например: ЖК Арт Сити, Советский р-н" required />
+        </div>
+        <div class="field-group">
+          <label>Точный адрес (откроется только утверждённым)</label>
+          <input type="text" name="address" class="input" placeholder="ул. Николая Ершова, 62Д, кв. 142" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label>Дата и время выхода</label>
+            <input type="text" name="datetime" class="input" placeholder="18 дек, 09:00" required />
+          </div>
+          <div class="field-group">
+            <label>Тип объекта</label>
+            <select name="type" class="input">
+              <option value="Квартира">Квартира</option>
+              <option value="Коттедж">Коттедж / дом</option>
+              <option value="Коммерция">Коммерция</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label>Площадь (м²)</label>
+            <input type="number" name="area" class="input" value="65" min="15" max="1000" required />
+          </div>
+          <div class="field-group">
+            <label>Нужно клинеров</label>
+            <input type="number" name="slots" class="input" value="2" min="1" max="10" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Оплата 1 клинеру за смену (₽)</label>
+          <input type="number" name="payPerCleaner" class="input" value="4500" min="1500" step="100" required />
+        </div>
+        <div class="field-group">
+          <label>Важные пометки (материалы, окна, табу)</label>
+          <textarea name="notes" rows="2" class="input" placeholder="Например: 5 створок окон, чёрная матовая сантехника — без кислоты!"></textarea>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full">Опубликовать для клинеров</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Cleaner Bottom Sheet (Manager) -->
+  <div class="modal-backdrop" id="cleaner-modal">
+    <div class="sheet">
+      <div class="sheet__head">
+        <h2>Добавить клинера в базу</h2>
+        <button type="button" class="sheet__close" data-close-sheet>×</button>
+      </div>
+      <form class="form-grid" id="new-cleaner-form">
+        <div class="field-group">
+          <label>Имя и фамилия</label>
+          <input type="text" name="name" class="input" placeholder="Например: Лейсан Хакимова" required />
+        </div>
+        <div class="field-group">
+          <label>Телефон</label>
+          <input type="tel" name="phone" class="input" placeholder="+7 (917) 000-00-00" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label>Откуда пришёл</label>
+            <select name="source" class="input">
+              <option value="Авито">Авито</option>
+              <option value="Профи.ру">Профи.ру</option>
+              <option value="Рекомендация">Рекомендация</option>
+              <option value="HH.ru">HH.ru</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Уровень</label>
+            <select name="level" class="input">
+              <option value="Новичок">Новичок</option>
+              <option value="Проверенный" selected>Проверенный</option>
+              <option value="Бригадир">Бригадир</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full">Добавить в закрытую базу</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

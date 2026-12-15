@@ -1,0 +1,10 @@
+{
+  "name": "Чистовая — Биржа смен",
+  "short_name": "Чистовая",
+  "description": "Внутреннее веб-приложение для управления заказами и бригадами клининга в Казани",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1c36",
+  "theme_color": "#0b1c36",
+  "lang": "ru"
+}
