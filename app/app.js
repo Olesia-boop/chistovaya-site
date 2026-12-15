@@ -1,5 +1,5 @@
 (function () {
-  const STORAGE_KEY = "chistovaya_shift_app_v3";
+  const STORAGE_KEY = "chistovaya_shift_app_v4";
   const WEB_LEADS_KEY = "chistovaya_web_leads_v1";
 
   function createDefaultChecklist() {
@@ -91,20 +91,18 @@
         expenses: 1500,
         defects: ["Прикипевшая плёнка", "Чёрная матовая сантехника"],
         notes: "5 створок окон + снятие плёнки. Чёрная матовая сантехника — строго без кислоты!",
-        status: "open",
+        status: "open", // open | in_progress | done
         responses: [
           { cleanerId: "c1", status: "approved", confirmedExit: true },
           { cleanerId: "c2", status: "approved", confirmedExit: false }
         ],
-        checklist: createDefaultChecklist().map((item, idx) =>
-          idx < 4 ? { ...item, done: true } : item
-        )
+        checklist: createDefaultChecklist()
       },
       {
         id: "o2",
         district: "ЖК Savin House · Ново-Савиновский",
         address: "ул. Алексея Козина, 2, кв. 88",
-        datetime: "18 дек, 10:00",
+        datetime: "Завтра, 10:00",
         type: "Квартира",
         area: 52,
         slots: 2,
@@ -115,10 +113,62 @@
         payPerCleaner: 4000,
         expenses: 900,
         defects: ["Царапины на стёклах"],
-        notes: "Стандартная пыль после ремонта, керамогранит + ламинат, 3 окна.",
+        notes: "Бригада собрана, ждём завтрашнего выхода. 3 окна, ламинат + керамогранит.",
         status: "open",
-        responses: [{ cleanerId: "c3", status: "pending", confirmedExit: false }],
+        responses: [
+          { cleanerId: "c1", status: "approved", confirmedExit: true },
+          { cleanerId: "c3", status: "approved", confirmedExit: true }
+        ],
         checklist: createDefaultChecklist()
+      },
+      {
+        id: "o3",
+        district: "ЖК Столичный · Ново-Савиновский",
+        address: "ул. Чистопольская, 86/10, кв. 214",
+        datetime: "Сегодня, 09:00 (идёт уборка)",
+        type: "Квартира",
+        area: 86,
+        slots: 2,
+        clientPrice: 19500,
+        afterFurniture: false,
+        priorityOnly: false,
+        partnerId: "p2",
+        payPerCleaner: 4800,
+        expenses: 1200,
+        defects: ["Сколы плитки"],
+        notes: "Бригада на объекте с 09:00, ориентировочно сдача в 16:30.",
+        status: "in_progress",
+        responses: [
+          { cleanerId: "c1", status: "approved", confirmedExit: true },
+          { cleanerId: "c2", status: "approved", confirmedExit: true }
+        ],
+        checklist: createDefaultChecklist().map((item, idx) =>
+          idx < 10 ? { ...item, done: true } : item
+        )
+      },
+      {
+        id: "o4",
+        district: "Ул. Баумана · Кофейня (B2B)",
+        address: "ул. Баумана, 44/8, 1 этаж",
+        datetime: "12 дек (сдан)",
+        type: "Коммерция",
+        area: 110,
+        slots: 3,
+        clientPrice: 24000,
+        afterFurniture: false,
+        priorityOnly: false,
+        partnerId: null,
+        payPerCleaner: 4500,
+        expenses: 1800,
+        defects: [],
+        notes: "Объект принят заказчиком без замечаний, оплата получена на р/с ИП.",
+        status: "done",
+        responses: [
+          { cleanerId: "c1", status: "approved", confirmedExit: true },
+          { cleanerId: "c2", status: "approved", confirmedExit: true },
+          { cleanerId: "c3", status: "approved", confirmedExit: true }
+        ],
+        checklist: createDefaultChecklist().map((item) => ({ ...item, done: true }))
       }
     ]
   };
@@ -127,8 +177,9 @@
   syncWebsiteLeads();
 
   let currentRole = "manager"; // 'manager' | 'cleaner' | 'partner'
-  let currentTab = "leads";
-  let activeCleanerId = db.cleaners[3]?.id || db.cleaners[0]?.id; // Диана (Новичок) или Алина — легко переключить
+  let currentTab = "orders";
+  let orderFilter = "all"; // 'all' | 'recruiting' | 'staffed' | 'in_progress' | 'done'
+  let activeCleanerId = db.cleaners[0]?.id;
   let activePartnerId = db.partners[0]?.id;
 
   function loadData() {
@@ -357,110 +408,165 @@
     `;
   }
 
+  function getOrderStage(order) {
+    if (order.status === "done") return "done";
+    if (order.status === "in_progress") return "in_progress";
+    return approvedCount(order) >= order.slots ? "staffed" : "recruiting";
+  }
+
   // --- MANAGER: ORDERS ---
   function renderManagerOrders() {
-    const cardsHtml = db.orders
-      .map((order) => {
-        const appCnt = approvedCount(order);
-        const isFull = appCnt >= order.slots;
-        const isDone = order.status === "done";
-        const econ = calcOrderEconomy(order);
-        const prog = checklistProgress(order);
-        const partner = order.partnerId ? getPartner(order.partnerId) : null;
+    const counts = {
+      recruiting: db.orders.filter((o) => getOrderStage(o) === "recruiting").length,
+      staffed: db.orders.filter((o) => getOrderStage(o) === "staffed").length,
+      in_progress: db.orders.filter((o) => getOrderStage(o) === "in_progress").length,
+      done: db.orders.filter((o) => getOrderStage(o) === "done").length
+    };
 
-        const responsesHtml =
-          order.responses.length === 0
-            ? `<div style="font-size: 0.82rem; color: var(--ink-muted);">Пока нет откликов.</div>`
-            : order.responses
-                .map((resp) => {
-                  const cl = getCleaner(resp.cleanerId);
-                  if (!cl) return "";
-                  let actions = "";
-                  if (resp.status === "pending" && !isDone) {
-                    actions = `
-                      <button type="button" class="btn btn--ok btn--sm" data-approve="${order.id}:${cl.id}">Утвердить</button>
-                      <button type="button" class="btn btn--danger btn--sm" data-reject="${order.id}:${cl.id}">×</button>
-                    `;
-                  } else if (resp.status === "approved") {
-                    actions = `
-                      <span class="pill pill--full">${resp.confirmedExit ? "✓ Выход подтверждён" : "Утверждён"}</span>
-                      ${!isDone ? `<button type="button" class="btn btn--ghost btn--sm" data-reject="${order.id}:${cl.id}">×</button>` : ""}
-                    `;
-                  } else {
-                    actions = `<span class="pill" style="background:#f1f5f9;color:#64748b;">Отклонён</span>`;
-                  }
-                  return `
-                    <div class="applicant-row">
-                      <div class="applicant-info">
-                        <strong>${cl.name}</strong>
-                        <small>${cl.level} · ★ ${cl.rating} · ${cl.source}</small>
-                      </div>
-                      <div class="applicant-actions">${actions}</div>
+    const filtered =
+      orderFilter === "all"
+        ? db.orders
+        : db.orders.filter((o) => getOrderStage(o) === orderFilter);
+
+    const filterTabsHtml = `
+      <div class="subtabs" role="tablist">
+        <button type="button" class="subtab-btn ${orderFilter === "all" ? "is-active" : ""}" data-order-filter="all">Все (${db.orders.length})</button>
+        <button type="button" class="subtab-btn ${orderFilter === "recruiting" ? "is-active" : ""}" data-order-filter="recruiting">Набор (${counts.recruiting})</button>
+        <button type="button" class="subtab-btn ${orderFilter === "staffed" ? "is-active" : ""}" data-order-filter="staffed">Собраны (${counts.staffed})</button>
+        <button type="button" class="subtab-btn ${orderFilter === "in_progress" ? "is-active" : ""}" data-order-filter="in_progress">В работе (${counts.in_progress})</button>
+        <button type="button" class="subtab-btn ${orderFilter === "done" ? "is-active" : ""}" data-order-filter="done">Выполненные (${counts.done})</button>
+      </div>
+    `;
+
+    const cardsHtml =
+      filtered.length === 0
+        ? `<div class="empty-state">В этой категории пока нет объектов.</div>`
+        : filtered
+            .map((order) => {
+              const appCnt = approvedCount(order);
+              const stage = getOrderStage(order);
+              const isDone = stage === "done";
+              const isLive = stage === "in_progress";
+              const isStaffed = stage === "staffed";
+              const econ = calcOrderEconomy(order);
+              const prog = checklistProgress(order);
+              const partner = order.partnerId ? getPartner(order.partnerId) : null;
+
+              let stagePill = `<span class="pill pill--open">Набор: ${appCnt}/${order.slots}</span>`;
+              if (isStaffed) stagePill = `<span class="pill pill--warn">Укомплектован (${appCnt}/${order.slots}) · ждёт старта</span>`;
+              if (isLive) stagePill = `<span class="pill pill--live"><span class="live-dot"></span> В работе прямо сейчас</span>`;
+              if (isDone) stagePill = `<span class="pill pill--full">✓ Выполнен и сдан</span>`;
+
+              const responsesHtml =
+                order.responses.length === 0
+                  ? `<div style="font-size: 0.82rem; color: var(--ink-muted);">Пока нет откликов.</div>`
+                  : order.responses
+                      .map((resp) => {
+                        const cl = getCleaner(resp.cleanerId);
+                        if (!cl) return "";
+                        let actions = "";
+                        if (resp.status === "pending" && !isDone) {
+                          actions = `
+                            <button type="button" class="btn btn--ok btn--sm" data-approve="${order.id}:${cl.id}">Утвердить</button>
+                            <button type="button" class="btn btn--danger btn--sm" data-reject="${order.id}:${cl.id}">×</button>
+                          `;
+                        } else if (resp.status === "approved") {
+                          actions = `
+                            <span class="pill pill--full">${resp.confirmedExit ? "✓ Подтвердил" : "Утверждён"}</span>
+                            ${!isDone ? `<button type="button" class="btn btn--ghost btn--sm" data-reject="${order.id}:${cl.id}">×</button>` : ""}
+                          `;
+                        } else {
+                          actions = `<span class="pill" style="background:#f1f5f9;color:#64748b;">Отклонён</span>`;
+                        }
+                        return `
+                          <div class="applicant-row">
+                            <div class="applicant-info">
+                              <strong>${cl.name}</strong>
+                              <small>${cl.level} · ★ ${cl.rating}</small>
+                            </div>
+                            <div class="applicant-actions">${actions}</div>
+                          </div>
+                        `;
+                      })
+                      .join("");
+
+              return `
+                <article class="card">
+                  <div class="card__top">
+                    <div>
+                      <h3 class="card__title">${order.district}</h3>
+                      <div class="card__sub">${order.datetime} · ${order.type} ${order.area} м²</div>
                     </div>
-                  `;
-                })
-                .join("");
+                    <div class="pay-badge tabular">${formatMoney(econ.totalClient)}</div>
+                  </div>
 
-        return `
-          <article class="card">
-            <div class="card__top">
-              <div>
-                <h3 class="card__title">${order.district}</h3>
-                <div class="card__sub">${order.datetime} · ${order.type} ${order.area} м²</div>
-              </div>
-              <div class="pay-badge tabular">${formatMoney(econ.totalClient)}</div>
-            </div>
+                  <div class="meta-row">
+                    ${stagePill}
+                    ${order.priorityOnly && stage === "recruiting" ? `<span class="pill pill--warn">⭐ Ранний доступ</span>` : ""}
+                    ${order.afterFurniture ? `<span class="meta-chip">+ Выезд после мебели</span>` : ""}
+                    ${partner ? `<span class="meta-chip">🤝 ${partner.name} (10%)</span>` : ""}
+                  </div>
 
-            <div class="meta-row">
-              <span class="pill ${isDone ? "pill--full" : isFull ? "pill--full" : "pill--open"}">
-                ${isDone ? "✓ Объект сдан" : isFull ? `Бригада собрана (${appCnt}/${order.slots})` : `Набор: ${appCnt}/${order.slots}`}
-              </span>
-              ${order.priorityOnly ? `<span class="pill pill--warn">⭐ Ранний доступ</span>` : ""}
-              ${order.afterFurniture ? `<span class="meta-chip">+ Выезд после мебели</span>` : ""}
-              ${partner ? `<span class="meta-chip">🤝 ${partner.name} (10%)</span>` : ""}
-            </div>
+                  ${
+                    isLive
+                      ? `
+                    <div class="mini-progress">
+                      <div class="mini-progress__head">
+                        <span>Прогресс уборки по чек-листу</span>
+                        <span class="tabular">${prog.done}/${prog.total} (${prog.pct}%)</span>
+                      </div>
+                      <div class="progress-bar"><div class="progress-fill" style="width:${prog.pct}%"></div></div>
+                    </div>
+                  `
+                      : ""
+                  }
 
-            <div class="econ-box">
-              <div><small>ФОТ (${order.slots} чел.)</small><strong class="tabular">${formatMoney(econ.fot)}</strong></div>
-              <div><small>Расх. + партн.</small><strong class="tabular">${formatMoney(econ.exp + econ.partnerBonus)}</strong></div>
-              <div><small>Прибыль (${econ.margin}%)</small><strong class="tabular profit-ok">${formatMoney(econ.profit)}</strong></div>
-            </div>
+                  <div class="econ-box">
+                    <div><small>ФОТ (${order.slots} чел.)</small><strong class="tabular">${formatMoney(econ.fot)}</strong></div>
+                    <div><small>Расх. + партн.</small><strong class="tabular">${formatMoney(econ.exp + econ.partnerBonus)}</strong></div>
+                    <div><small>Прибыль (${econ.margin}%)</small><strong class="tabular profit-ok">${formatMoney(econ.profit)}</strong></div>
+                  </div>
 
-            <div class="address-box">
-              <strong>Точный адрес:</strong> ${order.address}
-              ${order.defects?.length ? `<br/><strong>Акт ДО:</strong> ${order.defects.join(", ")}` : ""}
-            </div>
+                  <div class="address-box">
+                    <strong>Точный адрес:</strong> ${order.address}
+                    ${order.defects?.length ? `<br/><strong>Акт ДО:</strong> ${order.defects.join(", ")}` : ""}
+                  </div>
 
-            ${order.notes ? `<div class="note-box">${order.notes}</div>` : ""}
+                  ${order.notes ? `<div class="note-box">${order.notes}</div>` : ""}
 
-            <div class="actions-row">
-              <button type="button" class="btn btn--ice btn--sm" data-open-checklist="${order.id}">
-                ✓ Чек-лист (${prog.done}/${prog.total})
-              </button>
-              <button type="button" class="btn btn--ghost btn--sm" data-open-report="${order.id}">
-                📄 Отчёт клиенту
-              </button>
-              ${
-                !isDone
-                  ? `<button type="button" class="btn btn--ok btn--sm" data-complete-order="${order.id}">Сдать</button>`
-                  : ""
-              }
-            </div>
+                  <div class="actions-row">
+                    <button type="button" class="btn btn--ice btn--sm" data-open-checklist="${order.id}">
+                      ✓ Чек-лист (${prog.done}/${prog.total})
+                    </button>
+                    <button type="button" class="btn btn--ghost btn--sm" data-open-report="${order.id}">
+                      📄 Отчёт
+                    </button>
+                    ${
+                      isStaffed
+                        ? `<button type="button" class="btn btn--primary btn--sm" data-start-order="${order.id}">▶ В работу</button>`
+                        : isLive
+                        ? `<button type="button" class="btn btn--ok btn--sm" data-complete-order="${order.id}">✓ Сдать</button>`
+                        : !isDone
+                        ? `<button type="button" class="btn btn--ok btn--sm" data-complete-order="${order.id}">Сдать</button>`
+                        : ""
+                    }
+                  </div>
 
-            <div class="applicants">
-              <div class="applicants__title">Отклики клинеров (${order.responses.length})</div>
-              ${responsesHtml}
-            </div>
-          </article>
-        `;
-      })
-      .join("");
+                  <div class="applicants">
+                    <div class="applicants__title">${isDone ? "Выполнила бригада" : `Бригада и отклики (${order.responses.length})`}</div>
+                    ${responsesHtml}
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
 
     return `
       <div class="section-header">
         <h1>Заказы (${db.orders.length})</h1>
         <button type="button" class="btn btn--primary btn--sm" id="open-order-modal">+ Новый заказ</button>
       </div>
+      ${filterTabsHtml}
       ${cardsHtml}
     `;
   }
@@ -657,8 +763,11 @@
         const resp = order.responses.find((r) => r.cleanerId === cleaner.id);
         const prog = checklistProgress(order);
         const isDone = order.status === "done";
+        const isLive = order.status === "in_progress";
         const statusBadge = isDone
           ? `<span class="pill pill--full">✓ Смена завершена</span>`
+          : isLive
+          ? `<span class="pill pill--live"><span class="live-dot"></span> Идёт уборка (в работе)</span>`
           : resp.status === "approved"
           ? `<span class="pill pill--full">Утверждено</span>`
           : resp.status === "pending"
@@ -1141,7 +1250,24 @@
       });
     });
 
-    // Checklist, Report & Complete
+    // Checklist, Report, Start & Complete
+    document.querySelectorAll("[data-order-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        orderFilter = btn.dataset.orderFilter;
+        render();
+      });
+    });
+    document.querySelectorAll("[data-start-order]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const order = db.orders.find((o) => o.id === btn.dataset.startOrder);
+        if (order) {
+          order.status = "in_progress";
+          saveData();
+          showToast("Объект переведён в статус «В работе»!");
+          render();
+        }
+      });
+    });
     document.querySelectorAll("[data-open-checklist]").forEach((btn) => {
       btn.addEventListener("click", () => renderChecklistModal(btn.dataset.openChecklist));
     });

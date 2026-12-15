@@ -781,6 +781,72 @@ textarea {
   flex: 1;
 }
 
+/* Status Filter Tabs inside Orders */
+.subtabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+}
+
+.subtabs::-webkit-scrollbar {
+  display: none;
+}
+
+.subtab-btn {
+  flex-shrink: 0;
+  border: 1px solid rgba(11, 28, 54, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-muted);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.subtab-btn.is-active {
+  background: var(--sapphire-deep);
+  color: #ffffff;
+  border-color: var(--sapphire-deep);
+}
+
+.pill--live {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid rgba(21, 128, 61, 0.25);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  display: inline-block;
+  animation: pulseDot 1.4s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.mini-progress {
+  margin: 10px 0;
+}
+
+.mini-progress__head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--sapphire-deep);
+  margin-bottom: 4px;
+}
+
 /* Client Report Preview & Print */
 .report-doc {
   background: #ffffff;
