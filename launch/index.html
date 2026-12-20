@@ -351,8 +351,86 @@
 
     .input:focus { border-color: var(--sapphire-bright); }
 
+    /* Competitors Pricing Section */
+    .comp-section {
+      margin-top: 28px;
+    }
+
+    .comp-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .comp-kpi {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .comp-kpi strong {
+      display: block;
+      font-family: "Tenor Sans", Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--sapphire-deep);
+      margin-bottom: 3px;
+    }
+
+    .comp-kpi small {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .comp-table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 640px;
+    }
+
+    .comp-table th {
+      text-align: left;
+      padding: 11px 12px;
+      background: #0b1c36;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.76rem;
+      letter-spacing: 0.03em;
+    }
+
+    .comp-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .comp-table tr:last-child td { border-bottom: 0; }
+
+    .comp-table tr:hover td { background: #f8fbff; }
+
+    .rec-box {
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(19, 44, 82, 0.07) 0%, rgba(125, 211, 252, 0.2) 100%);
+      border: 1px solid rgba(30, 75, 143, 0.2);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
     @media (max-width: 640px) {
       .add-grid { grid-template-columns: 1fr; }
+      .comp-kpis { grid-template-columns: repeat(2, 1fr); }
       .hero-card { padding: 22px 18px; }
       .stage-card { padding: 16px; }
     }
@@ -374,7 +452,8 @@
         <a class="q-link" href="../index.html">🌐 Сайт V1</a>
         <a class="q-link" href="../v3.html">❄️ Сайт V3</a>
         <a class="q-link" href="../app/">📱 Веб-приложение /app/</a>
-        <a class="q-link" href="https://github.com/Olesia-boop/chistovaya-site" target="_blank" rel="noopener">📂 GitHub проекта</a>
+        <a class="q-link" href="#competitors">📊 Цены конкурентов (35)</a>
+        <a class="q-link" href="https://github.com/Olesia-boop/chistovaya-site" target="_blank" rel="noopener">📂 GitHub</a>
       </div>
 
       <div class="progress-row">
@@ -411,6 +490,63 @@
       </div>
       <button type="submit" class="btn-sm btn-primary" style="margin-top: 10px;">Добавить в чек-лист</button>
     </form>
+
+    <!-- Competitors Price Analysis Section -->
+    <section class="stage-card comp-section" id="competitors">
+      <div class="stage-head">
+        <h2>Сравнительный анализ цен в Казани (35 компаний)</h2>
+        <span class="stage-count">Рынок Казани</span>
+      </div>
+
+      <div class="comp-kpis">
+        <div class="comp-kpi">
+          <strong>100–150 ₽/м²</strong>
+          <small>Эконом и объём</small>
+        </div>
+        <div class="comp-kpi">
+          <strong>190–250 ₽/м²</strong>
+          <small>Топ-компании (4.5–5★)</small>
+        </div>
+        <div class="comp-kpi">
+          <strong>400–600 ₽</strong>
+          <small>Окна после ремонта / ств.</small>
+        </div>
+        <div class="comp-kpi">
+          <strong>17 из 35</strong>
+          <small>Скрывают цены на сайте</small>
+        </div>
+      </div>
+
+      <div class="filters" style="margin-bottom: 12px;">
+        <button type="button" class="f-btn is-active" data-comp-filter="priced">С ценами (14)</button>
+        <button type="button" class="f-btn" data-comp-filter="other">Непрофильные (4)</button>
+        <button type="button" class="f-btn" data-comp-filter="hidden">Без прайса (17)</button>
+        <button type="button" class="f-btn" data-comp-filter="all">Все (35)</button>
+      </div>
+
+      <div class="comp-table-wrap">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Компания</th>
+              <th>Рейтинг</th>
+              <th>После ремонта</th>
+              <th>Мин. / пакет</th>
+              <th>Окна</th>
+              <th>Примечания</th>
+            </tr>
+          </thead>
+          <tbody id="comp-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="rec-box">
+        <strong>Рекомендуемый коридор для «Чистовой»:</strong> квартиры <strong>160–185 ₽/м²</strong> · коттеджи <strong>175–195 ₽/м²</strong> · коммерция <strong>120–150 ₽/м²</strong> · окна <strong>500 ₽/створка</strong> · минимальный заказ <strong>7 500–8 500 ₽</strong>.
+        <div style="margin-top: 6px;">
+          <a href="https://github.com/Olesia-boop/chistovaya-site/blob/main/docs/kazan_competitors_prices.csv" target="_blank" rel="noopener">📥 Скачать CSV для Excel →</a>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -433,7 +569,7 @@
               done: true,
               title: "Проведён анализ цен 35 конкурентов в Казани",
               why: "Зачем: поняли реальный рынок — у сильных компаний (4.5–5.0★) цены 190–250 ₽/м² и окна 400–600 ₽/ств., а половина компаний вообще прячет прайс.",
-              links: [{ label: "Открыть анализ на GitHub", url: "https://github.com/Olesia-boop/chistovaya-site/blob/main/docs/03-kazan-competitors-prices.md" }]
+              links: [{ label: "Перейти к таблице ниже ↓", url: "#competitors" }]
             },
             {
               id: "t3",
@@ -671,7 +807,78 @@
             const st = stages.find((s) => s.id === sid);
             if (st) st.tasks = st.tasks.filter((t) => t.id !== tid);
             save();
-            render();
+            const COMPETITORS = [
+        { name: "Чистый гусь", rating: "5.0", cat: "priced", rate: "от 250 ₽/м²", min: "от 10 000 ₽", win: "от 500 ₽/ств.", note: "Премиум-сегмент" },
+        { name: "Дримдар", rating: "4.6", cat: "priced", rate: "от 210 ₽/м²", min: "—", win: "от 250 ₽/м²", note: "Химчистка ковров от 190 ₽/м²" },
+        { name: "Чистота", rating: "4.4", cat: "priced", rate: "от 200 ₽/м²", min: "—", win: "—", note: "Генеральная (нежилые) от 150 ₽/м²" },
+        { name: "АйдаКлининг", rating: "4.5", cat: "priced", rate: "от 190 ₽/м²", min: "от 10 000 ₽ (пригород)", win: "от 400 ₽", note: "Офисы от 80 ₽/м², срочно/ночь +30%" },
+        { name: "БлескСервис", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "400–800 м²: 80–100 ₽; 800+: 60–80 ₽" },
+        { name: "Блеск+", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Аналогичная сетка БлескСервис" },
+        { name: "Cleany Kazan", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Поддерж. от 110 ₽/м², аренда техники" },
+        { name: "Клевер", rating: "—", cat: "priced", rate: "от 120 ₽/м²", min: "—", win: "350–550 ₽/окно", note: "Генер. от 100 ₽/м², прокат Karcher" },
+        { name: "ВсеУберу.ру", rating: "4.5", cat: "priced", rate: "от 110 ₽/м²", min: "—", win: "—", note: "Квартиры и дома от 110 ₽/м²" },
+        { name: "Cleaningkazanrt", rating: "5.0", cat: "priced", rate: "от 100 ₽/м²", min: "—", win: "—", note: "Скидка ~10% на первый заказ" },
+        { name: "Экостройсервис", rating: "—", cat: "priced", rate: "от 55 ₽/м²", min: "—", win: "от 200 ₽", note: "Старый/агрегаторный прайс" },
+        { name: "Братья Чистовы", rating: "5.0", cat: "priced", rate: "от 117 ₽/м² (>150 м²)", min: "1к от 8 500 · 2к от 9 500 · 3к от 11 000 · 4к от 12 500 ₽", win: "600 ₽/ств.", note: "Пакетная сетка; обычные окна 400 ₽" },
+        { name: "Мой дом", rating: "5.0", cat: "priced", rate: "60–100 ₽/м² (склады)", min: "от 13 000 ₽ (кв/дом)", win: "—", note: "Коммерция/склады мин. 15 000 ₽" },
+        { name: "Rvk", rating: "—", cat: "priced", rate: "—", min: "от 4 900 ₽", win: "—", note: "Генер. 3 600–3 900 ₽, комм. от 5 000 ₽" },
+
+        { name: "Урсус", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Непрофильный: цех стирки ковров 250–300 ₽/м²" },
+        { name: "Химчистка Рабрик", rating: "4.3", cat: "other", rate: "—", min: "—", win: "от 3 000–4 000 ₽", note: "Химчистка диванов от 4 000 ₽, озонирование" },
+        { name: "Himchistka716", rating: "—", cat: "other", rate: "—", min: "—", win: "—", note: "Химчистка мебели (диван от 3 500 ₽)" },
+        { name: "Эко-вент", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Чистка вентиляции от 3 000 ₽, плесень от 1 000 ₽" },
+
+        { name: "Строй Клининг", rating: "4.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Панда", rating: "4.7", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Поддерживающая от 60 ₽/м²" },
+        { name: "ПрофКлинСервис", rating: "4.1", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Расчёт по фото / замеру" },
+        { name: "Омега-строй", rating: "3.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Строительная компания + клининг" },
+        { name: "Aqua клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "CleanPin", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Бренд из Новосибирска" },
+        { name: "Cristal Lux", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "IWork", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вектор", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вондер Клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Золушка", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Иксора", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "ООО Иксора (обслуживание зданий)" },
+        { name: "Клин Пикс", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Пчёлки", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт по фото" },
+        { name: "Услуги на Дому", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чист'юли", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чистое Решение 24", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Работают 24/7, расчёт индивидуально" }
+      ];
+
+      let compFilter = "priced";
+
+      function renderCompetitors() {
+        const tbody = document.getElementById("comp-tbody");
+        if (!tbody) return;
+        const rows = compFilter === "all" ? COMPETITORS : COMPETITORS.filter((c) => c.cat === compFilter);
+        tbody.innerHTML = rows
+          .map(
+            (c) => `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.rating}</td>
+            <td><strong>${c.rate}</strong></td>
+            <td>${c.min}</td>
+            <td>${c.win}</td>
+            <td style="color: var(--ink-muted);">${c.note}</td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      document.querySelectorAll("[data-comp-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          compFilter = btn.dataset.compFilter;
+          document.querySelectorAll("[data-comp-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCompetitors();
+        });
+      });
+
+      render();
+      renderCompetitors();
           });
         });
       }
@@ -683,7 +890,78 @@
         if (task) {
           task.done = !task.done;
           save();
-          render();
+          const COMPETITORS = [
+        { name: "Чистый гусь", rating: "5.0", cat: "priced", rate: "от 250 ₽/м²", min: "от 10 000 ₽", win: "от 500 ₽/ств.", note: "Премиум-сегмент" },
+        { name: "Дримдар", rating: "4.6", cat: "priced", rate: "от 210 ₽/м²", min: "—", win: "от 250 ₽/м²", note: "Химчистка ковров от 190 ₽/м²" },
+        { name: "Чистота", rating: "4.4", cat: "priced", rate: "от 200 ₽/м²", min: "—", win: "—", note: "Генеральная (нежилые) от 150 ₽/м²" },
+        { name: "АйдаКлининг", rating: "4.5", cat: "priced", rate: "от 190 ₽/м²", min: "от 10 000 ₽ (пригород)", win: "от 400 ₽", note: "Офисы от 80 ₽/м², срочно/ночь +30%" },
+        { name: "БлескСервис", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "400–800 м²: 80–100 ₽; 800+: 60–80 ₽" },
+        { name: "Блеск+", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Аналогичная сетка БлескСервис" },
+        { name: "Cleany Kazan", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Поддерж. от 110 ₽/м², аренда техники" },
+        { name: "Клевер", rating: "—", cat: "priced", rate: "от 120 ₽/м²", min: "—", win: "350–550 ₽/окно", note: "Генер. от 100 ₽/м², прокат Karcher" },
+        { name: "ВсеУберу.ру", rating: "4.5", cat: "priced", rate: "от 110 ₽/м²", min: "—", win: "—", note: "Квартиры и дома от 110 ₽/м²" },
+        { name: "Cleaningkazanrt", rating: "5.0", cat: "priced", rate: "от 100 ₽/м²", min: "—", win: "—", note: "Скидка ~10% на первый заказ" },
+        { name: "Экостройсервис", rating: "—", cat: "priced", rate: "от 55 ₽/м²", min: "—", win: "от 200 ₽", note: "Старый/агрегаторный прайс" },
+        { name: "Братья Чистовы", rating: "5.0", cat: "priced", rate: "от 117 ₽/м² (>150 м²)", min: "1к от 8 500 · 2к от 9 500 · 3к от 11 000 · 4к от 12 500 ₽", win: "600 ₽/ств.", note: "Пакетная сетка; обычные окна 400 ₽" },
+        { name: "Мой дом", rating: "5.0", cat: "priced", rate: "60–100 ₽/м² (склады)", min: "от 13 000 ₽ (кв/дом)", win: "—", note: "Коммерция/склады мин. 15 000 ₽" },
+        { name: "Rvk", rating: "—", cat: "priced", rate: "—", min: "от 4 900 ₽", win: "—", note: "Генер. 3 600–3 900 ₽, комм. от 5 000 ₽" },
+
+        { name: "Урсус", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Непрофильный: цех стирки ковров 250–300 ₽/м²" },
+        { name: "Химчистка Рабрик", rating: "4.3", cat: "other", rate: "—", min: "—", win: "от 3 000–4 000 ₽", note: "Химчистка диванов от 4 000 ₽, озонирование" },
+        { name: "Himchistka716", rating: "—", cat: "other", rate: "—", min: "—", win: "—", note: "Химчистка мебели (диван от 3 500 ₽)" },
+        { name: "Эко-вент", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Чистка вентиляции от 3 000 ₽, плесень от 1 000 ₽" },
+
+        { name: "Строй Клининг", rating: "4.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Панда", rating: "4.7", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Поддерживающая от 60 ₽/м²" },
+        { name: "ПрофКлинСервис", rating: "4.1", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Расчёт по фото / замеру" },
+        { name: "Омега-строй", rating: "3.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Строительная компания + клининг" },
+        { name: "Aqua клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "CleanPin", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Бренд из Новосибирска" },
+        { name: "Cristal Lux", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "IWork", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вектор", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вондер Клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Золушка", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Иксора", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "ООО Иксора (обслуживание зданий)" },
+        { name: "Клин Пикс", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Пчёлки", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт по фото" },
+        { name: "Услуги на Дому", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чист'юли", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чистое Решение 24", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Работают 24/7, расчёт индивидуально" }
+      ];
+
+      let compFilter = "priced";
+
+      function renderCompetitors() {
+        const tbody = document.getElementById("comp-tbody");
+        if (!tbody) return;
+        const rows = compFilter === "all" ? COMPETITORS : COMPETITORS.filter((c) => c.cat === compFilter);
+        tbody.innerHTML = rows
+          .map(
+            (c) => `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.rating}</td>
+            <td><strong>${c.rate}</strong></td>
+            <td>${c.min}</td>
+            <td>${c.win}</td>
+            <td style="color: var(--ink-muted);">${c.note}</td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      document.querySelectorAll("[data-comp-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          compFilter = btn.dataset.compFilter;
+          document.querySelectorAll("[data-comp-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCompetitors();
+        });
+      });
+
+      render();
+      renderCompetitors();
         }
       }
 
@@ -691,14 +969,156 @@
         btn.addEventListener("click", () => {
           filter = btn.dataset.filter;
           document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
-          render();
+          const COMPETITORS = [
+        { name: "Чистый гусь", rating: "5.0", cat: "priced", rate: "от 250 ₽/м²", min: "от 10 000 ₽", win: "от 500 ₽/ств.", note: "Премиум-сегмент" },
+        { name: "Дримдар", rating: "4.6", cat: "priced", rate: "от 210 ₽/м²", min: "—", win: "от 250 ₽/м²", note: "Химчистка ковров от 190 ₽/м²" },
+        { name: "Чистота", rating: "4.4", cat: "priced", rate: "от 200 ₽/м²", min: "—", win: "—", note: "Генеральная (нежилые) от 150 ₽/м²" },
+        { name: "АйдаКлининг", rating: "4.5", cat: "priced", rate: "от 190 ₽/м²", min: "от 10 000 ₽ (пригород)", win: "от 400 ₽", note: "Офисы от 80 ₽/м², срочно/ночь +30%" },
+        { name: "БлескСервис", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "400–800 м²: 80–100 ₽; 800+: 60–80 ₽" },
+        { name: "Блеск+", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Аналогичная сетка БлескСервис" },
+        { name: "Cleany Kazan", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Поддерж. от 110 ₽/м², аренда техники" },
+        { name: "Клевер", rating: "—", cat: "priced", rate: "от 120 ₽/м²", min: "—", win: "350–550 ₽/окно", note: "Генер. от 100 ₽/м², прокат Karcher" },
+        { name: "ВсеУберу.ру", rating: "4.5", cat: "priced", rate: "от 110 ₽/м²", min: "—", win: "—", note: "Квартиры и дома от 110 ₽/м²" },
+        { name: "Cleaningkazanrt", rating: "5.0", cat: "priced", rate: "от 100 ₽/м²", min: "—", win: "—", note: "Скидка ~10% на первый заказ" },
+        { name: "Экостройсервис", rating: "—", cat: "priced", rate: "от 55 ₽/м²", min: "—", win: "от 200 ₽", note: "Старый/агрегаторный прайс" },
+        { name: "Братья Чистовы", rating: "5.0", cat: "priced", rate: "от 117 ₽/м² (>150 м²)", min: "1к от 8 500 · 2к от 9 500 · 3к от 11 000 · 4к от 12 500 ₽", win: "600 ₽/ств.", note: "Пакетная сетка; обычные окна 400 ₽" },
+        { name: "Мой дом", rating: "5.0", cat: "priced", rate: "60–100 ₽/м² (склады)", min: "от 13 000 ₽ (кв/дом)", win: "—", note: "Коммерция/склады мин. 15 000 ₽" },
+        { name: "Rvk", rating: "—", cat: "priced", rate: "—", min: "от 4 900 ₽", win: "—", note: "Генер. 3 600–3 900 ₽, комм. от 5 000 ₽" },
+
+        { name: "Урсус", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Непрофильный: цех стирки ковров 250–300 ₽/м²" },
+        { name: "Химчистка Рабрик", rating: "4.3", cat: "other", rate: "—", min: "—", win: "от 3 000–4 000 ₽", note: "Химчистка диванов от 4 000 ₽, озонирование" },
+        { name: "Himchistka716", rating: "—", cat: "other", rate: "—", min: "—", win: "—", note: "Химчистка мебели (диван от 3 500 ₽)" },
+        { name: "Эко-вент", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Чистка вентиляции от 3 000 ₽, плесень от 1 000 ₽" },
+
+        { name: "Строй Клининг", rating: "4.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Панда", rating: "4.7", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Поддерживающая от 60 ₽/м²" },
+        { name: "ПрофКлинСервис", rating: "4.1", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Расчёт по фото / замеру" },
+        { name: "Омега-строй", rating: "3.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Строительная компания + клининг" },
+        { name: "Aqua клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "CleanPin", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Бренд из Новосибирска" },
+        { name: "Cristal Lux", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "IWork", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вектор", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вондер Клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Золушка", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Иксора", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "ООО Иксора (обслуживание зданий)" },
+        { name: "Клин Пикс", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Пчёлки", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт по фото" },
+        { name: "Услуги на Дому", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чист'юли", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чистое Решение 24", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Работают 24/7, расчёт индивидуально" }
+      ];
+
+      let compFilter = "priced";
+
+      function renderCompetitors() {
+        const tbody = document.getElementById("comp-tbody");
+        if (!tbody) return;
+        const rows = compFilter === "all" ? COMPETITORS : COMPETITORS.filter((c) => c.cat === compFilter);
+        tbody.innerHTML = rows
+          .map(
+            (c) => `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.rating}</td>
+            <td><strong>${c.rate}</strong></td>
+            <td>${c.min}</td>
+            <td>${c.win}</td>
+            <td style="color: var(--ink-muted);">${c.note}</td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      document.querySelectorAll("[data-comp-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          compFilter = btn.dataset.compFilter;
+          document.querySelectorAll("[data-comp-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCompetitors();
+        });
+      });
+
+      render();
+      renderCompetitors();
         });
       });
 
       document.getElementById("reset-btn").addEventListener("click", () => {
         stages = JSON.parse(JSON.stringify(SEED));
         save();
-        render();
+        const COMPETITORS = [
+        { name: "Чистый гусь", rating: "5.0", cat: "priced", rate: "от 250 ₽/м²", min: "от 10 000 ₽", win: "от 500 ₽/ств.", note: "Премиум-сегмент" },
+        { name: "Дримдар", rating: "4.6", cat: "priced", rate: "от 210 ₽/м²", min: "—", win: "от 250 ₽/м²", note: "Химчистка ковров от 190 ₽/м²" },
+        { name: "Чистота", rating: "4.4", cat: "priced", rate: "от 200 ₽/м²", min: "—", win: "—", note: "Генеральная (нежилые) от 150 ₽/м²" },
+        { name: "АйдаКлининг", rating: "4.5", cat: "priced", rate: "от 190 ₽/м²", min: "от 10 000 ₽ (пригород)", win: "от 400 ₽", note: "Офисы от 80 ₽/м², срочно/ночь +30%" },
+        { name: "БлескСервис", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "400–800 м²: 80–100 ₽; 800+: 60–80 ₽" },
+        { name: "Блеск+", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Аналогичная сетка БлескСервис" },
+        { name: "Cleany Kazan", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Поддерж. от 110 ₽/м², аренда техники" },
+        { name: "Клевер", rating: "—", cat: "priced", rate: "от 120 ₽/м²", min: "—", win: "350–550 ₽/окно", note: "Генер. от 100 ₽/м², прокат Karcher" },
+        { name: "ВсеУберу.ру", rating: "4.5", cat: "priced", rate: "от 110 ₽/м²", min: "—", win: "—", note: "Квартиры и дома от 110 ₽/м²" },
+        { name: "Cleaningkazanrt", rating: "5.0", cat: "priced", rate: "от 100 ₽/м²", min: "—", win: "—", note: "Скидка ~10% на первый заказ" },
+        { name: "Экостройсервис", rating: "—", cat: "priced", rate: "от 55 ₽/м²", min: "—", win: "от 200 ₽", note: "Старый/агрегаторный прайс" },
+        { name: "Братья Чистовы", rating: "5.0", cat: "priced", rate: "от 117 ₽/м² (>150 м²)", min: "1к от 8 500 · 2к от 9 500 · 3к от 11 000 · 4к от 12 500 ₽", win: "600 ₽/ств.", note: "Пакетная сетка; обычные окна 400 ₽" },
+        { name: "Мой дом", rating: "5.0", cat: "priced", rate: "60–100 ₽/м² (склады)", min: "от 13 000 ₽ (кв/дом)", win: "—", note: "Коммерция/склады мин. 15 000 ₽" },
+        { name: "Rvk", rating: "—", cat: "priced", rate: "—", min: "от 4 900 ₽", win: "—", note: "Генер. 3 600–3 900 ₽, комм. от 5 000 ₽" },
+
+        { name: "Урсус", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Непрофильный: цех стирки ковров 250–300 ₽/м²" },
+        { name: "Химчистка Рабрик", rating: "4.3", cat: "other", rate: "—", min: "—", win: "от 3 000–4 000 ₽", note: "Химчистка диванов от 4 000 ₽, озонирование" },
+        { name: "Himchistka716", rating: "—", cat: "other", rate: "—", min: "—", win: "—", note: "Химчистка мебели (диван от 3 500 ₽)" },
+        { name: "Эко-вент", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Чистка вентиляции от 3 000 ₽, плесень от 1 000 ₽" },
+
+        { name: "Строй Клининг", rating: "4.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Панда", rating: "4.7", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Поддерживающая от 60 ₽/м²" },
+        { name: "ПрофКлинСервис", rating: "4.1", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Расчёт по фото / замеру" },
+        { name: "Омега-строй", rating: "3.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Строительная компания + клининг" },
+        { name: "Aqua клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "CleanPin", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Бренд из Новосибирска" },
+        { name: "Cristal Lux", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "IWork", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вектор", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вондер Клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Золушка", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Иксора", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "ООО Иксора (обслуживание зданий)" },
+        { name: "Клин Пикс", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Пчёлки", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт по фото" },
+        { name: "Услуги на Дому", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чист'юли", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чистое Решение 24", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Работают 24/7, расчёт индивидуально" }
+      ];
+
+      let compFilter = "priced";
+
+      function renderCompetitors() {
+        const tbody = document.getElementById("comp-tbody");
+        if (!tbody) return;
+        const rows = compFilter === "all" ? COMPETITORS : COMPETITORS.filter((c) => c.cat === compFilter);
+        tbody.innerHTML = rows
+          .map(
+            (c) => `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.rating}</td>
+            <td><strong>${c.rate}</strong></td>
+            <td>${c.min}</td>
+            <td>${c.win}</td>
+            <td style="color: var(--ink-muted);">${c.note}</td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      document.querySelectorAll("[data-comp-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          compFilter = btn.dataset.compFilter;
+          document.querySelectorAll("[data-comp-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCompetitors();
+        });
+      });
+
+      render();
+      renderCompetitors();
       });
 
       document.getElementById("add-task-form").addEventListener("submit", (e) => {
@@ -715,10 +1135,152 @@
         });
         save();
         e.target.reset();
-        render();
+        const COMPETITORS = [
+        { name: "Чистый гусь", rating: "5.0", cat: "priced", rate: "от 250 ₽/м²", min: "от 10 000 ₽", win: "от 500 ₽/ств.", note: "Премиум-сегмент" },
+        { name: "Дримдар", rating: "4.6", cat: "priced", rate: "от 210 ₽/м²", min: "—", win: "от 250 ₽/м²", note: "Химчистка ковров от 190 ₽/м²" },
+        { name: "Чистота", rating: "4.4", cat: "priced", rate: "от 200 ₽/м²", min: "—", win: "—", note: "Генеральная (нежилые) от 150 ₽/м²" },
+        { name: "АйдаКлининг", rating: "4.5", cat: "priced", rate: "от 190 ₽/м²", min: "от 10 000 ₽ (пригород)", win: "от 400 ₽", note: "Офисы от 80 ₽/м², срочно/ночь +30%" },
+        { name: "БлескСервис", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "400–800 м²: 80–100 ₽; 800+: 60–80 ₽" },
+        { name: "Блеск+", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Аналогичная сетка БлескСервис" },
+        { name: "Cleany Kazan", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Поддерж. от 110 ₽/м², аренда техники" },
+        { name: "Клевер", rating: "—", cat: "priced", rate: "от 120 ₽/м²", min: "—", win: "350–550 ₽/окно", note: "Генер. от 100 ₽/м², прокат Karcher" },
+        { name: "ВсеУберу.ру", rating: "4.5", cat: "priced", rate: "от 110 ₽/м²", min: "—", win: "—", note: "Квартиры и дома от 110 ₽/м²" },
+        { name: "Cleaningkazanrt", rating: "5.0", cat: "priced", rate: "от 100 ₽/м²", min: "—", win: "—", note: "Скидка ~10% на первый заказ" },
+        { name: "Экостройсервис", rating: "—", cat: "priced", rate: "от 55 ₽/м²", min: "—", win: "от 200 ₽", note: "Старый/агрегаторный прайс" },
+        { name: "Братья Чистовы", rating: "5.0", cat: "priced", rate: "от 117 ₽/м² (>150 м²)", min: "1к от 8 500 · 2к от 9 500 · 3к от 11 000 · 4к от 12 500 ₽", win: "600 ₽/ств.", note: "Пакетная сетка; обычные окна 400 ₽" },
+        { name: "Мой дом", rating: "5.0", cat: "priced", rate: "60–100 ₽/м² (склады)", min: "от 13 000 ₽ (кв/дом)", win: "—", note: "Коммерция/склады мин. 15 000 ₽" },
+        { name: "Rvk", rating: "—", cat: "priced", rate: "—", min: "от 4 900 ₽", win: "—", note: "Генер. 3 600–3 900 ₽, комм. от 5 000 ₽" },
+
+        { name: "Урсус", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Непрофильный: цех стирки ковров 250–300 ₽/м²" },
+        { name: "Химчистка Рабрик", rating: "4.3", cat: "other", rate: "—", min: "—", win: "от 3 000–4 000 ₽", note: "Химчистка диванов от 4 000 ₽, озонирование" },
+        { name: "Himchistka716", rating: "—", cat: "other", rate: "—", min: "—", win: "—", note: "Химчистка мебели (диван от 3 500 ₽)" },
+        { name: "Эко-вент", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Чистка вентиляции от 3 000 ₽, плесень от 1 000 ₽" },
+
+        { name: "Строй Клининг", rating: "4.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Панда", rating: "4.7", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Поддерживающая от 60 ₽/м²" },
+        { name: "ПрофКлинСервис", rating: "4.1", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Расчёт по фото / замеру" },
+        { name: "Омега-строй", rating: "3.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Строительная компания + клининг" },
+        { name: "Aqua клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "CleanPin", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Бренд из Новосибирска" },
+        { name: "Cristal Lux", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "IWork", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вектор", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вондер Клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Золушка", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Иксора", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "ООО Иксора (обслуживание зданий)" },
+        { name: "Клин Пикс", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Пчёлки", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт по фото" },
+        { name: "Услуги на Дому", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чист'юли", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чистое Решение 24", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Работают 24/7, расчёт индивидуально" }
+      ];
+
+      let compFilter = "priced";
+
+      function renderCompetitors() {
+        const tbody = document.getElementById("comp-tbody");
+        if (!tbody) return;
+        const rows = compFilter === "all" ? COMPETITORS : COMPETITORS.filter((c) => c.cat === compFilter);
+        tbody.innerHTML = rows
+          .map(
+            (c) => `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.rating}</td>
+            <td><strong>${c.rate}</strong></td>
+            <td>${c.min}</td>
+            <td>${c.win}</td>
+            <td style="color: var(--ink-muted);">${c.note}</td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      document.querySelectorAll("[data-comp-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          compFilter = btn.dataset.compFilter;
+          document.querySelectorAll("[data-comp-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCompetitors();
+        });
       });
 
       render();
+      renderCompetitors();
+      });
+
+      const COMPETITORS = [
+        { name: "Чистый гусь", rating: "5.0", cat: "priced", rate: "от 250 ₽/м²", min: "от 10 000 ₽", win: "от 500 ₽/ств.", note: "Премиум-сегмент" },
+        { name: "Дримдар", rating: "4.6", cat: "priced", rate: "от 210 ₽/м²", min: "—", win: "от 250 ₽/м²", note: "Химчистка ковров от 190 ₽/м²" },
+        { name: "Чистота", rating: "4.4", cat: "priced", rate: "от 200 ₽/м²", min: "—", win: "—", note: "Генеральная (нежилые) от 150 ₽/м²" },
+        { name: "АйдаКлининг", rating: "4.5", cat: "priced", rate: "от 190 ₽/м²", min: "от 10 000 ₽ (пригород)", win: "от 400 ₽", note: "Офисы от 80 ₽/м², срочно/ночь +30%" },
+        { name: "БлескСервис", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "400–800 м²: 80–100 ₽; 800+: 60–80 ₽" },
+        { name: "Блеск+", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Аналогичная сетка БлескСервис" },
+        { name: "Cleany Kazan", rating: "—", cat: "priced", rate: "от 150 ₽/м²", min: "—", win: "—", note: "Поддерж. от 110 ₽/м², аренда техники" },
+        { name: "Клевер", rating: "—", cat: "priced", rate: "от 120 ₽/м²", min: "—", win: "350–550 ₽/окно", note: "Генер. от 100 ₽/м², прокат Karcher" },
+        { name: "ВсеУберу.ру", rating: "4.5", cat: "priced", rate: "от 110 ₽/м²", min: "—", win: "—", note: "Квартиры и дома от 110 ₽/м²" },
+        { name: "Cleaningkazanrt", rating: "5.0", cat: "priced", rate: "от 100 ₽/м²", min: "—", win: "—", note: "Скидка ~10% на первый заказ" },
+        { name: "Экостройсервис", rating: "—", cat: "priced", rate: "от 55 ₽/м²", min: "—", win: "от 200 ₽", note: "Старый/агрегаторный прайс" },
+        { name: "Братья Чистовы", rating: "5.0", cat: "priced", rate: "от 117 ₽/м² (>150 м²)", min: "1к от 8 500 · 2к от 9 500 · 3к от 11 000 · 4к от 12 500 ₽", win: "600 ₽/ств.", note: "Пакетная сетка; обычные окна 400 ₽" },
+        { name: "Мой дом", rating: "5.0", cat: "priced", rate: "60–100 ₽/м² (склады)", min: "от 13 000 ₽ (кв/дом)", win: "—", note: "Коммерция/склады мин. 15 000 ₽" },
+        { name: "Rvk", rating: "—", cat: "priced", rate: "—", min: "от 4 900 ₽", win: "—", note: "Генер. 3 600–3 900 ₽, комм. от 5 000 ₽" },
+
+        { name: "Урсус", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Непрофильный: цех стирки ковров 250–300 ₽/м²" },
+        { name: "Химчистка Рабрик", rating: "4.3", cat: "other", rate: "—", min: "—", win: "от 3 000–4 000 ₽", note: "Химчистка диванов от 4 000 ₽, озонирование" },
+        { name: "Himchistka716", rating: "—", cat: "other", rate: "—", min: "—", win: "—", note: "Химчистка мебели (диван от 3 500 ₽)" },
+        { name: "Эко-вент", rating: "4.4", cat: "other", rate: "—", min: "—", win: "—", note: "Чистка вентиляции от 3 000 ₽, плесень от 1 000 ₽" },
+
+        { name: "Строй Клининг", rating: "4.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Панда", rating: "4.7", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Поддерживающая от 60 ₽/м²" },
+        { name: "ПрофКлинСервис", rating: "4.1", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Расчёт по фото / замеру" },
+        { name: "Омега-строй", rating: "3.9", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Строительная компания + клининг" },
+        { name: "Aqua клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "CleanPin", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Бренд из Новосибирска" },
+        { name: "Cristal Lux", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "IWork", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вектор", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Вондер Клининг", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Золушка", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Иксора", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "ООО Иксора (обслуживание зданий)" },
+        { name: "Клин Пикс", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт" },
+        { name: "Пчёлки", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Индивидуальный расчёт по фото" },
+        { name: "Услуги на Дому", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чист'юли", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Нет открытого прайса" },
+        { name: "Чистое Решение 24", rating: "—", cat: "hidden", rate: "По запросу", min: "—", win: "—", note: "Работают 24/7, расчёт индивидуально" }
+      ];
+
+      let compFilter = "priced";
+
+      function renderCompetitors() {
+        const tbody = document.getElementById("comp-tbody");
+        if (!tbody) return;
+        const rows = compFilter === "all" ? COMPETITORS : COMPETITORS.filter((c) => c.cat === compFilter);
+        tbody.innerHTML = rows
+          .map(
+            (c) => `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.rating}</td>
+            <td><strong>${c.rate}</strong></td>
+            <td>${c.min}</td>
+            <td>${c.win}</td>
+            <td style="color: var(--ink-muted);">${c.note}</td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+
+      document.querySelectorAll("[data-comp-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          compFilter = btn.dataset.compFilter;
+          document.querySelectorAll("[data-comp-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderCompetitors();
+        });
+      });
+
+      render();
+      renderCompetitors();
     })();
   </script>
 </body>
