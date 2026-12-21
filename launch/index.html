@@ -556,12 +556,92 @@
       border-color: transparent;
     }
 
+    /* Equipment Purchase Checklist */
+    .eq-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 13px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .eq-row:last-child { margin-bottom: 0; }
+
+    .eq-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: #16a34a;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .eq-main { flex: 1; min-width: 0; }
+
+    .eq-title {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--sapphire-deep);
+      margin-bottom: 3px;
+    }
+
+    .eq-row.is-bought .eq-title {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .eq-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .eq-cat {
+      background: var(--ice-soft);
+      color: var(--sapphire);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .eq-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .eq-price-input {
+      width: 92px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(11, 28, 54, 0.16);
+      background: #ffffff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-align: right;
+      color: var(--sapphire-deep);
+    }
+
+    .eq-price-input:focus {
+      outline: none;
+      border-color: var(--sapphire-bright);
+    }
+
     @media (max-width: 640px) {
       .add-grid, .guide-points { grid-template-columns: 1fr; }
       .comp-kpis { grid-template-columns: repeat(2, 1fr); }
       .hero-card { padding: 22px 18px; }
       .stage-card { padding: 16px; }
       .guide-stage { padding: 18px 16px; }
+      .eq-row { flex-wrap: wrap; }
+      .eq-right { width: 100%; justify-content: flex-end; padding-left: 30px; }
     }
   </style>
 </head>
@@ -582,6 +662,7 @@
         <a class="q-link" href="../v3.html">❄️ Сайт V3</a>
         <a class="q-link" href="../app/">📱 Веб-приложение /app/</a>
         <a class="q-link" href="#guide">📖 Презентация /app/</a>
+        <a class="q-link" href="#equipment">🧰 Закупка оборудования</a>
         <a class="q-link" href="#competitors">📊 Цены конкурентов (35)</a>
         <a class="q-link" href="https://github.com/Olesia-boop/chistovaya-site" target="_blank" rel="noopener">📂 GitHub</a>
       </div>
@@ -629,6 +710,60 @@
       </div>
 
       <div class="guide-stage" id="guide-root"></div>
+    </section>
+
+    <!-- Equipment & Consumables Purchase Checklist -->
+    <section class="stage-card comp-section" id="equipment">
+      <div class="stage-head">
+        <h2>Смета закупки оборудования (1 бригада: 2–3 чел.)</h2>
+        <button type="button" class="btn-sm" id="eq-reset-btn">Сбросить список</button>
+      </div>
+
+      <div class="comp-kpis" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="comp-kpi">
+          <strong id="eq-total-sum">0 ₽</strong>
+          <small>Всего по смете</small>
+        </div>
+        <div class="comp-kpi">
+          <strong id="eq-bought-sum" style="color: #166534;">0 ₽</strong>
+          <small>Уже куплено</small>
+        </div>
+        <div class="comp-kpi">
+          <strong id="eq-left-sum">0 ₽</strong>
+          <small>Осталось докупить</small>
+        </div>
+      </div>
+
+      <div class="filters" style="margin-bottom: 12px;">
+        <button type="button" class="f-btn is-active" data-eq-filter="all">Все</button>
+        <button type="button" class="f-btn" data-eq-filter="Техника">Техника</button>
+        <button type="button" class="f-btn" data-eq-filter="Инвентарь">Инвентарь</button>
+        <button type="button" class="f-btn" data-eq-filter="Расходники">Расходники</button>
+        <button type="button" class="f-btn" data-eq-filter="Профхимия">Профхимия</button>
+      </div>
+
+      <div id="eq-list-root"></div>
+
+      <form class="add-box" id="eq-add-form" style="margin-top: 14px; background: rgba(255,255,255,0.65);">
+        <strong style="color: var(--sapphire-deep); font-size: 0.9rem;">+ Добавить позицию в список закупки</strong>
+        <div class="add-grid">
+          <select name="category" class="input">
+            <option value="Техника">Техника</option>
+            <option value="Инвентарь">Инвентарь</option>
+            <option value="Расходники">Расходники</option>
+            <option value="Профхимия">Профхимия</option>
+          </select>
+          <input type="text" name="name" class="input" placeholder="Название (например: Швабра 60 см)" required />
+          <input type="text" name="qty" class="input" placeholder="Кол-во (например: 2 шт.)" required />
+          <input type="number" name="price" class="input" placeholder="Сумма, ₽ (например: 3500)" min="0" step="100" required />
+          <input type="text" name="note" class="input" style="grid-column: 1 / -1;" placeholder="Примечание / модель (необязательно)" />
+        </div>
+        <button type="submit" class="btn-sm btn-primary" style="margin-top: 10px;">Добавить позицию</button>
+      </form>
+
+      <div class="rec-box">
+        <strong>Что НЕ покупать на старте (брать в аренду в Казани под конкретный крупный объект):</strong> роторная машина (~90–150 тыс. ₽), промышленный экстрактор для химчистки, вышка-тура и мойка высокого давления.
+      </div>
     </section>
 
     <!-- Competitors Price Analysis Section -->
@@ -1144,9 +1279,156 @@
         });
       }
 
+      // --- Equipment Purchase Checklist ---
+      const EQ_KEY = "chistovaya_equipment_list_v1";
+      const EQ_SEED = [
+        { id: "e1", category: "Техника", name: "Строительный пылесос (Kärcher NT 30/1 / WD 6 P / Bosch GAS)", qty: "1 шт.", price: 35000, note: "Для мелкодисперсной строительной пыли и сбора воды", bought: false },
+        { id: "e2", category: "Техника", name: "Флисовые мешки + запасной фильтр к пылесосу", qty: "15 мешков + 1 фильтр", price: 4500, note: "Бумажные рвутся, без мешка фильтр забивается за 20 мин", bought: false },
+        { id: "e3", category: "Техника", name: "Парогенератор (Kärcher SC 4 / SC 5)", qty: "1 шт.", price: 24000, note: "Швы плитки, рельсы шкафов, радиаторы, снятие наклеек", bought: false },
+        { id: "e4", category: "Техника", name: "Стремянка алюминиевая (5–6 ступеней)", qty: "1–2 шт.", price: 5500, note: "Высокие окна, потолки, верхние шкафы", bought: false },
+        { id: "e5", category: "Техника", name: "Удлинитель (10–15 м) + переносной LED-фонарь", qty: "1 + 2 шт.", price: 4000, note: "В новостройках часто нет люстр и всего 1 розетка", bought: false },
+
+        { id: "e6", category: "Инвентарь", name: "Швабры с флаундером 40 см + сменные мопы", qty: "2 швабры + 8 мопов", price: 5000, note: "Отдельные мопы на грязную и финишную промывку", bought: false },
+        { id: "e7", category: "Инвентарь", name: "Вёдра (10–15 л, с мерной шкалой)", qty: "3 шт.", price: 2200, note: "2 под полы + 1 под окна и разведение химии", bought: false },
+        { id: "e8", category: "Инвентарь", name: "Комплекты для мойки окон (шубка + сгоны 35 и 25 см)", qty: "2 комплекта", price: 5000, note: "Чтобы 2 клинера мыли окна параллельно", bought: false },
+        { id: "e9", category: "Инвентарь", name: "Телескопическая штанга (2–3 м)", qty: "1 шт.", price: 2000, note: "Панорамные окна, высокие стены и потолки", bought: false },
+        { id: "e10", category: "Инвентарь", name: "Скребки для стекла + запасные лезвия", qty: "3 скребка + 100 лезвий", price: 2000, note: "Новое лезвие на каждое окно, строго по мокрому!", bought: false },
+        { id: "e11", category: "Инвентарь", name: "Щётки для швов/радиаторов + совок и метла", qty: "1 набор", price: 2000, note: "Первичный сбор мусора, узкие щели, направляющие", bought: false },
+
+        { id: "e12", category: "Расходники", name: "Микрофибра 4 цветов (синий/жёлтый/красный/зелёный) + безворсовые", qty: "45–50 шт.", price: 4500, note: "Цветовая кодировка по зонам: стёкла, мебель, санузел, кухня", bought: false },
+        { id: "e13", category: "Расходники", name: "Меламиновые губки + белые мягкие пады (без абразива)", qty: "40 шт. + пады", price: 1500, note: "Белые пады не царапают глянец и сантехнику", bought: false },
+        { id: "e14", category: "Расходники", name: "Химостойкие пульверизаторы (триггеры 0.5–0.75 л)", qty: "8 шт.", price: 1600, note: "Обязательно подписывать каждую бутылку", bought: false },
+        { id: "e15", category: "Расходники", name: "Перчатки нитриловые, респираторы FFP2, бахилы, плотные мешки 120–160 л", qty: "Запас на 10 объектов", price: 3000, note: "СИЗ и вынос строительного мусора", bought: false },
+        { id: "e16", category: "Расходники", name: "Пластиковые боксы с крышкой / сумки для перевозки", qty: "3 шт.", price: 2500, note: "Чистый багажник без протечек химии", bought: false },
+
+        { id: "e17", category: "Профхимия", name: "Кислотное средство после строительства (цемент, затирка)", qty: "5 л", price: 2200, note: "Pro-Brite / Grass / Kiehl — не лить на чёрную сантехнику и мрамор!", bought: false },
+        { id: "e18", category: "Профхимия", name: "Спецсредство для удаления эпоксидной затирки", qty: "1 л", price: 1800, note: "Обычная кислота эпоксидку не берёт", bought: false },
+        { id: "e19", category: "Профхимия", name: "Щелочной обезжириватель / нейтрализатор кислоты", qty: "5 л", price: 1800, note: "Сильные загрязнения + нейтрализация после кислотной промывки", bought: false },
+        { id: "e20", category: "Профхимия", name: "Нейтральное средство для деликатных поверхностей", qty: "5 л", price: 1800, note: "Паркет, ламинат, хром, чёрная матовая сантехника, камень", bought: false },
+        { id: "e21", category: "Профхимия", name: "Антискотч / удалитель клея, краски и монтажной пены", qty: "3 флакона", price: 2100, note: "Pro-Brite Solv-EX или аналоги", bought: false },
+        { id: "e22", category: "Профхимия", name: "Профессиональное средство для стёкол и зеркал", qty: "5 л", price: 1400, note: "Быстрое высыхание без разводов", bought: false }
+      ];
+
+      let eqList = loadEq();
+      let eqFilter = "all";
+
+      function loadEq() {
+        try {
+          const raw = localStorage.getItem(EQ_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(EQ_SEED));
+      }
+
+      function saveEq() {
+        localStorage.setItem(EQ_KEY, JSON.stringify(eqList));
+      }
+
+      function fmtRub(n) {
+        return new Intl.NumberFormat("ru-RU").format(Math.round(n || 0)) + " ₽";
+      }
+
+      function renderEquipment() {
+        const total = eqList.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const bought = eqList.filter((i) => i.bought).reduce((s, i) => s + (Number(i.price) || 0), 0);
+        document.getElementById("eq-total-sum").textContent = fmtRub(total);
+        document.getElementById("eq-bought-sum").textContent = fmtRub(bought);
+        document.getElementById("eq-left-sum").textContent = fmtRub(total - bought);
+
+        const visible = eqFilter === "all" ? eqList : eqList.filter((i) => i.category === eqFilter);
+        const root = document.getElementById("eq-list-root");
+        if (!root) return;
+
+        if (visible.length === 0) {
+          root.innerHTML = `<div style="text-align:center;padding:20px;color:var(--ink-muted);font-size:0.88rem;">В этой категории пока нет позиций.</div>`;
+          return;
+        }
+
+        root.innerHTML = visible
+          .map(
+            (item) => `
+          <div class="eq-row ${item.bought ? "is-bought" : ""}">
+            <input type="checkbox" data-eq-toggle="${item.id}" ${item.bought ? "checked" : ""} />
+            <div class="eq-main">
+              <div class="eq-title">${item.name}</div>
+              <div class="eq-meta">
+                <span class="eq-cat">${item.category}</span>
+                <span><strong>${item.qty}</strong></span>
+                ${item.note ? `<span>· ${item.note}</span>` : ""}
+              </div>
+            </div>
+            <div class="eq-right">
+              <input type="number" class="eq-price-input" data-eq-price="${item.id}" value="${item.price}" min="0" step="100" aria-label="Цена в рублях" />
+              <span style="font-size:0.8rem;color:var(--ink-muted);">₽</span>
+              <button type="button" class="task-del" data-eq-del="${item.id}" title="Удалить позицию">×</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        root.querySelectorAll("[data-eq-toggle]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === cb.dataset.eqToggle);
+            if (it) it.bought = cb.checked;
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-price]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === inp.dataset.eqPrice);
+            if (it) it.price = Math.max(0, Number(inp.value) || 0);
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            eqList = eqList.filter((x) => x.id !== btn.dataset.eqDel);
+            saveEq();
+            renderEquipment();
+          });
+        });
+      }
+
+      document.querySelectorAll("[data-eq-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          eqFilter = btn.dataset.eqFilter;
+          document.querySelectorAll("[data-eq-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderEquipment();
+        });
+      });
+
+      document.getElementById("eq-reset-btn")?.addEventListener("click", () => {
+        eqList = JSON.parse(JSON.stringify(EQ_SEED));
+        saveEq();
+        renderEquipment();
+      });
+
+      document.getElementById("eq-add-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        eqList.push({
+          id: "eq_" + Date.now(),
+          category: fd.get("category").toString(),
+          name: fd.get("name").toString().trim(),
+          qty: fd.get("qty").toString().trim(),
+          price: Math.max(0, Number(fd.get("price")) || 0),
+          note: fd.get("note").toString().trim(),
+          bought: false
+        });
+        saveEq();
+        e.target.reset();
+        renderEquipment();
+      });
+
       render();
       renderCompetitors();
       renderGuide();
+      renderEquipment();
           });
         });
       }
@@ -1355,9 +1637,156 @@
         });
       }
 
+      // --- Equipment Purchase Checklist ---
+      const EQ_KEY = "chistovaya_equipment_list_v1";
+      const EQ_SEED = [
+        { id: "e1", category: "Техника", name: "Строительный пылесос (Kärcher NT 30/1 / WD 6 P / Bosch GAS)", qty: "1 шт.", price: 35000, note: "Для мелкодисперсной строительной пыли и сбора воды", bought: false },
+        { id: "e2", category: "Техника", name: "Флисовые мешки + запасной фильтр к пылесосу", qty: "15 мешков + 1 фильтр", price: 4500, note: "Бумажные рвутся, без мешка фильтр забивается за 20 мин", bought: false },
+        { id: "e3", category: "Техника", name: "Парогенератор (Kärcher SC 4 / SC 5)", qty: "1 шт.", price: 24000, note: "Швы плитки, рельсы шкафов, радиаторы, снятие наклеек", bought: false },
+        { id: "e4", category: "Техника", name: "Стремянка алюминиевая (5–6 ступеней)", qty: "1–2 шт.", price: 5500, note: "Высокие окна, потолки, верхние шкафы", bought: false },
+        { id: "e5", category: "Техника", name: "Удлинитель (10–15 м) + переносной LED-фонарь", qty: "1 + 2 шт.", price: 4000, note: "В новостройках часто нет люстр и всего 1 розетка", bought: false },
+
+        { id: "e6", category: "Инвентарь", name: "Швабры с флаундером 40 см + сменные мопы", qty: "2 швабры + 8 мопов", price: 5000, note: "Отдельные мопы на грязную и финишную промывку", bought: false },
+        { id: "e7", category: "Инвентарь", name: "Вёдра (10–15 л, с мерной шкалой)", qty: "3 шт.", price: 2200, note: "2 под полы + 1 под окна и разведение химии", bought: false },
+        { id: "e8", category: "Инвентарь", name: "Комплекты для мойки окон (шубка + сгоны 35 и 25 см)", qty: "2 комплекта", price: 5000, note: "Чтобы 2 клинера мыли окна параллельно", bought: false },
+        { id: "e9", category: "Инвентарь", name: "Телескопическая штанга (2–3 м)", qty: "1 шт.", price: 2000, note: "Панорамные окна, высокие стены и потолки", bought: false },
+        { id: "e10", category: "Инвентарь", name: "Скребки для стекла + запасные лезвия", qty: "3 скребка + 100 лезвий", price: 2000, note: "Новое лезвие на каждое окно, строго по мокрому!", bought: false },
+        { id: "e11", category: "Инвентарь", name: "Щётки для швов/радиаторов + совок и метла", qty: "1 набор", price: 2000, note: "Первичный сбор мусора, узкие щели, направляющие", bought: false },
+
+        { id: "e12", category: "Расходники", name: "Микрофибра 4 цветов (синий/жёлтый/красный/зелёный) + безворсовые", qty: "45–50 шт.", price: 4500, note: "Цветовая кодировка по зонам: стёкла, мебель, санузел, кухня", bought: false },
+        { id: "e13", category: "Расходники", name: "Меламиновые губки + белые мягкие пады (без абразива)", qty: "40 шт. + пады", price: 1500, note: "Белые пады не царапают глянец и сантехнику", bought: false },
+        { id: "e14", category: "Расходники", name: "Химостойкие пульверизаторы (триггеры 0.5–0.75 л)", qty: "8 шт.", price: 1600, note: "Обязательно подписывать каждую бутылку", bought: false },
+        { id: "e15", category: "Расходники", name: "Перчатки нитриловые, респираторы FFP2, бахилы, плотные мешки 120–160 л", qty: "Запас на 10 объектов", price: 3000, note: "СИЗ и вынос строительного мусора", bought: false },
+        { id: "e16", category: "Расходники", name: "Пластиковые боксы с крышкой / сумки для перевозки", qty: "3 шт.", price: 2500, note: "Чистый багажник без протечек химии", bought: false },
+
+        { id: "e17", category: "Профхимия", name: "Кислотное средство после строительства (цемент, затирка)", qty: "5 л", price: 2200, note: "Pro-Brite / Grass / Kiehl — не лить на чёрную сантехнику и мрамор!", bought: false },
+        { id: "e18", category: "Профхимия", name: "Спецсредство для удаления эпоксидной затирки", qty: "1 л", price: 1800, note: "Обычная кислота эпоксидку не берёт", bought: false },
+        { id: "e19", category: "Профхимия", name: "Щелочной обезжириватель / нейтрализатор кислоты", qty: "5 л", price: 1800, note: "Сильные загрязнения + нейтрализация после кислотной промывки", bought: false },
+        { id: "e20", category: "Профхимия", name: "Нейтральное средство для деликатных поверхностей", qty: "5 л", price: 1800, note: "Паркет, ламинат, хром, чёрная матовая сантехника, камень", bought: false },
+        { id: "e21", category: "Профхимия", name: "Антискотч / удалитель клея, краски и монтажной пены", qty: "3 флакона", price: 2100, note: "Pro-Brite Solv-EX или аналоги", bought: false },
+        { id: "e22", category: "Профхимия", name: "Профессиональное средство для стёкол и зеркал", qty: "5 л", price: 1400, note: "Быстрое высыхание без разводов", bought: false }
+      ];
+
+      let eqList = loadEq();
+      let eqFilter = "all";
+
+      function loadEq() {
+        try {
+          const raw = localStorage.getItem(EQ_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(EQ_SEED));
+      }
+
+      function saveEq() {
+        localStorage.setItem(EQ_KEY, JSON.stringify(eqList));
+      }
+
+      function fmtRub(n) {
+        return new Intl.NumberFormat("ru-RU").format(Math.round(n || 0)) + " ₽";
+      }
+
+      function renderEquipment() {
+        const total = eqList.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const bought = eqList.filter((i) => i.bought).reduce((s, i) => s + (Number(i.price) || 0), 0);
+        document.getElementById("eq-total-sum").textContent = fmtRub(total);
+        document.getElementById("eq-bought-sum").textContent = fmtRub(bought);
+        document.getElementById("eq-left-sum").textContent = fmtRub(total - bought);
+
+        const visible = eqFilter === "all" ? eqList : eqList.filter((i) => i.category === eqFilter);
+        const root = document.getElementById("eq-list-root");
+        if (!root) return;
+
+        if (visible.length === 0) {
+          root.innerHTML = `<div style="text-align:center;padding:20px;color:var(--ink-muted);font-size:0.88rem;">В этой категории пока нет позиций.</div>`;
+          return;
+        }
+
+        root.innerHTML = visible
+          .map(
+            (item) => `
+          <div class="eq-row ${item.bought ? "is-bought" : ""}">
+            <input type="checkbox" data-eq-toggle="${item.id}" ${item.bought ? "checked" : ""} />
+            <div class="eq-main">
+              <div class="eq-title">${item.name}</div>
+              <div class="eq-meta">
+                <span class="eq-cat">${item.category}</span>
+                <span><strong>${item.qty}</strong></span>
+                ${item.note ? `<span>· ${item.note}</span>` : ""}
+              </div>
+            </div>
+            <div class="eq-right">
+              <input type="number" class="eq-price-input" data-eq-price="${item.id}" value="${item.price}" min="0" step="100" aria-label="Цена в рублях" />
+              <span style="font-size:0.8rem;color:var(--ink-muted);">₽</span>
+              <button type="button" class="task-del" data-eq-del="${item.id}" title="Удалить позицию">×</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        root.querySelectorAll("[data-eq-toggle]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === cb.dataset.eqToggle);
+            if (it) it.bought = cb.checked;
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-price]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === inp.dataset.eqPrice);
+            if (it) it.price = Math.max(0, Number(inp.value) || 0);
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            eqList = eqList.filter((x) => x.id !== btn.dataset.eqDel);
+            saveEq();
+            renderEquipment();
+          });
+        });
+      }
+
+      document.querySelectorAll("[data-eq-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          eqFilter = btn.dataset.eqFilter;
+          document.querySelectorAll("[data-eq-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderEquipment();
+        });
+      });
+
+      document.getElementById("eq-reset-btn")?.addEventListener("click", () => {
+        eqList = JSON.parse(JSON.stringify(EQ_SEED));
+        saveEq();
+        renderEquipment();
+      });
+
+      document.getElementById("eq-add-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        eqList.push({
+          id: "eq_" + Date.now(),
+          category: fd.get("category").toString(),
+          name: fd.get("name").toString().trim(),
+          qty: fd.get("qty").toString().trim(),
+          price: Math.max(0, Number(fd.get("price")) || 0),
+          note: fd.get("note").toString().trim(),
+          bought: false
+        });
+        saveEq();
+        e.target.reset();
+        renderEquipment();
+      });
+
       render();
       renderCompetitors();
       renderGuide();
+      renderEquipment();
         }
       }
 
@@ -1562,9 +1991,156 @@
         });
       }
 
+      // --- Equipment Purchase Checklist ---
+      const EQ_KEY = "chistovaya_equipment_list_v1";
+      const EQ_SEED = [
+        { id: "e1", category: "Техника", name: "Строительный пылесос (Kärcher NT 30/1 / WD 6 P / Bosch GAS)", qty: "1 шт.", price: 35000, note: "Для мелкодисперсной строительной пыли и сбора воды", bought: false },
+        { id: "e2", category: "Техника", name: "Флисовые мешки + запасной фильтр к пылесосу", qty: "15 мешков + 1 фильтр", price: 4500, note: "Бумажные рвутся, без мешка фильтр забивается за 20 мин", bought: false },
+        { id: "e3", category: "Техника", name: "Парогенератор (Kärcher SC 4 / SC 5)", qty: "1 шт.", price: 24000, note: "Швы плитки, рельсы шкафов, радиаторы, снятие наклеек", bought: false },
+        { id: "e4", category: "Техника", name: "Стремянка алюминиевая (5–6 ступеней)", qty: "1–2 шт.", price: 5500, note: "Высокие окна, потолки, верхние шкафы", bought: false },
+        { id: "e5", category: "Техника", name: "Удлинитель (10–15 м) + переносной LED-фонарь", qty: "1 + 2 шт.", price: 4000, note: "В новостройках часто нет люстр и всего 1 розетка", bought: false },
+
+        { id: "e6", category: "Инвентарь", name: "Швабры с флаундером 40 см + сменные мопы", qty: "2 швабры + 8 мопов", price: 5000, note: "Отдельные мопы на грязную и финишную промывку", bought: false },
+        { id: "e7", category: "Инвентарь", name: "Вёдра (10–15 л, с мерной шкалой)", qty: "3 шт.", price: 2200, note: "2 под полы + 1 под окна и разведение химии", bought: false },
+        { id: "e8", category: "Инвентарь", name: "Комплекты для мойки окон (шубка + сгоны 35 и 25 см)", qty: "2 комплекта", price: 5000, note: "Чтобы 2 клинера мыли окна параллельно", bought: false },
+        { id: "e9", category: "Инвентарь", name: "Телескопическая штанга (2–3 м)", qty: "1 шт.", price: 2000, note: "Панорамные окна, высокие стены и потолки", bought: false },
+        { id: "e10", category: "Инвентарь", name: "Скребки для стекла + запасные лезвия", qty: "3 скребка + 100 лезвий", price: 2000, note: "Новое лезвие на каждое окно, строго по мокрому!", bought: false },
+        { id: "e11", category: "Инвентарь", name: "Щётки для швов/радиаторов + совок и метла", qty: "1 набор", price: 2000, note: "Первичный сбор мусора, узкие щели, направляющие", bought: false },
+
+        { id: "e12", category: "Расходники", name: "Микрофибра 4 цветов (синий/жёлтый/красный/зелёный) + безворсовые", qty: "45–50 шт.", price: 4500, note: "Цветовая кодировка по зонам: стёкла, мебель, санузел, кухня", bought: false },
+        { id: "e13", category: "Расходники", name: "Меламиновые губки + белые мягкие пады (без абразива)", qty: "40 шт. + пады", price: 1500, note: "Белые пады не царапают глянец и сантехнику", bought: false },
+        { id: "e14", category: "Расходники", name: "Химостойкие пульверизаторы (триггеры 0.5–0.75 л)", qty: "8 шт.", price: 1600, note: "Обязательно подписывать каждую бутылку", bought: false },
+        { id: "e15", category: "Расходники", name: "Перчатки нитриловые, респираторы FFP2, бахилы, плотные мешки 120–160 л", qty: "Запас на 10 объектов", price: 3000, note: "СИЗ и вынос строительного мусора", bought: false },
+        { id: "e16", category: "Расходники", name: "Пластиковые боксы с крышкой / сумки для перевозки", qty: "3 шт.", price: 2500, note: "Чистый багажник без протечек химии", bought: false },
+
+        { id: "e17", category: "Профхимия", name: "Кислотное средство после строительства (цемент, затирка)", qty: "5 л", price: 2200, note: "Pro-Brite / Grass / Kiehl — не лить на чёрную сантехнику и мрамор!", bought: false },
+        { id: "e18", category: "Профхимия", name: "Спецсредство для удаления эпоксидной затирки", qty: "1 л", price: 1800, note: "Обычная кислота эпоксидку не берёт", bought: false },
+        { id: "e19", category: "Профхимия", name: "Щелочной обезжириватель / нейтрализатор кислоты", qty: "5 л", price: 1800, note: "Сильные загрязнения + нейтрализация после кислотной промывки", bought: false },
+        { id: "e20", category: "Профхимия", name: "Нейтральное средство для деликатных поверхностей", qty: "5 л", price: 1800, note: "Паркет, ламинат, хром, чёрная матовая сантехника, камень", bought: false },
+        { id: "e21", category: "Профхимия", name: "Антискотч / удалитель клея, краски и монтажной пены", qty: "3 флакона", price: 2100, note: "Pro-Brite Solv-EX или аналоги", bought: false },
+        { id: "e22", category: "Профхимия", name: "Профессиональное средство для стёкол и зеркал", qty: "5 л", price: 1400, note: "Быстрое высыхание без разводов", bought: false }
+      ];
+
+      let eqList = loadEq();
+      let eqFilter = "all";
+
+      function loadEq() {
+        try {
+          const raw = localStorage.getItem(EQ_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(EQ_SEED));
+      }
+
+      function saveEq() {
+        localStorage.setItem(EQ_KEY, JSON.stringify(eqList));
+      }
+
+      function fmtRub(n) {
+        return new Intl.NumberFormat("ru-RU").format(Math.round(n || 0)) + " ₽";
+      }
+
+      function renderEquipment() {
+        const total = eqList.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const bought = eqList.filter((i) => i.bought).reduce((s, i) => s + (Number(i.price) || 0), 0);
+        document.getElementById("eq-total-sum").textContent = fmtRub(total);
+        document.getElementById("eq-bought-sum").textContent = fmtRub(bought);
+        document.getElementById("eq-left-sum").textContent = fmtRub(total - bought);
+
+        const visible = eqFilter === "all" ? eqList : eqList.filter((i) => i.category === eqFilter);
+        const root = document.getElementById("eq-list-root");
+        if (!root) return;
+
+        if (visible.length === 0) {
+          root.innerHTML = `<div style="text-align:center;padding:20px;color:var(--ink-muted);font-size:0.88rem;">В этой категории пока нет позиций.</div>`;
+          return;
+        }
+
+        root.innerHTML = visible
+          .map(
+            (item) => `
+          <div class="eq-row ${item.bought ? "is-bought" : ""}">
+            <input type="checkbox" data-eq-toggle="${item.id}" ${item.bought ? "checked" : ""} />
+            <div class="eq-main">
+              <div class="eq-title">${item.name}</div>
+              <div class="eq-meta">
+                <span class="eq-cat">${item.category}</span>
+                <span><strong>${item.qty}</strong></span>
+                ${item.note ? `<span>· ${item.note}</span>` : ""}
+              </div>
+            </div>
+            <div class="eq-right">
+              <input type="number" class="eq-price-input" data-eq-price="${item.id}" value="${item.price}" min="0" step="100" aria-label="Цена в рублях" />
+              <span style="font-size:0.8rem;color:var(--ink-muted);">₽</span>
+              <button type="button" class="task-del" data-eq-del="${item.id}" title="Удалить позицию">×</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        root.querySelectorAll("[data-eq-toggle]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === cb.dataset.eqToggle);
+            if (it) it.bought = cb.checked;
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-price]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === inp.dataset.eqPrice);
+            if (it) it.price = Math.max(0, Number(inp.value) || 0);
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            eqList = eqList.filter((x) => x.id !== btn.dataset.eqDel);
+            saveEq();
+            renderEquipment();
+          });
+        });
+      }
+
+      document.querySelectorAll("[data-eq-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          eqFilter = btn.dataset.eqFilter;
+          document.querySelectorAll("[data-eq-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderEquipment();
+        });
+      });
+
+      document.getElementById("eq-reset-btn")?.addEventListener("click", () => {
+        eqList = JSON.parse(JSON.stringify(EQ_SEED));
+        saveEq();
+        renderEquipment();
+      });
+
+      document.getElementById("eq-add-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        eqList.push({
+          id: "eq_" + Date.now(),
+          category: fd.get("category").toString(),
+          name: fd.get("name").toString().trim(),
+          qty: fd.get("qty").toString().trim(),
+          price: Math.max(0, Number(fd.get("price")) || 0),
+          note: fd.get("note").toString().trim(),
+          bought: false
+        });
+        saveEq();
+        e.target.reset();
+        renderEquipment();
+      });
+
       render();
       renderCompetitors();
       renderGuide();
+      renderEquipment();
         });
       });
 
@@ -1768,9 +2344,156 @@
         });
       }
 
+      // --- Equipment Purchase Checklist ---
+      const EQ_KEY = "chistovaya_equipment_list_v1";
+      const EQ_SEED = [
+        { id: "e1", category: "Техника", name: "Строительный пылесос (Kärcher NT 30/1 / WD 6 P / Bosch GAS)", qty: "1 шт.", price: 35000, note: "Для мелкодисперсной строительной пыли и сбора воды", bought: false },
+        { id: "e2", category: "Техника", name: "Флисовые мешки + запасной фильтр к пылесосу", qty: "15 мешков + 1 фильтр", price: 4500, note: "Бумажные рвутся, без мешка фильтр забивается за 20 мин", bought: false },
+        { id: "e3", category: "Техника", name: "Парогенератор (Kärcher SC 4 / SC 5)", qty: "1 шт.", price: 24000, note: "Швы плитки, рельсы шкафов, радиаторы, снятие наклеек", bought: false },
+        { id: "e4", category: "Техника", name: "Стремянка алюминиевая (5–6 ступеней)", qty: "1–2 шт.", price: 5500, note: "Высокие окна, потолки, верхние шкафы", bought: false },
+        { id: "e5", category: "Техника", name: "Удлинитель (10–15 м) + переносной LED-фонарь", qty: "1 + 2 шт.", price: 4000, note: "В новостройках часто нет люстр и всего 1 розетка", bought: false },
+
+        { id: "e6", category: "Инвентарь", name: "Швабры с флаундером 40 см + сменные мопы", qty: "2 швабры + 8 мопов", price: 5000, note: "Отдельные мопы на грязную и финишную промывку", bought: false },
+        { id: "e7", category: "Инвентарь", name: "Вёдра (10–15 л, с мерной шкалой)", qty: "3 шт.", price: 2200, note: "2 под полы + 1 под окна и разведение химии", bought: false },
+        { id: "e8", category: "Инвентарь", name: "Комплекты для мойки окон (шубка + сгоны 35 и 25 см)", qty: "2 комплекта", price: 5000, note: "Чтобы 2 клинера мыли окна параллельно", bought: false },
+        { id: "e9", category: "Инвентарь", name: "Телескопическая штанга (2–3 м)", qty: "1 шт.", price: 2000, note: "Панорамные окна, высокие стены и потолки", bought: false },
+        { id: "e10", category: "Инвентарь", name: "Скребки для стекла + запасные лезвия", qty: "3 скребка + 100 лезвий", price: 2000, note: "Новое лезвие на каждое окно, строго по мокрому!", bought: false },
+        { id: "e11", category: "Инвентарь", name: "Щётки для швов/радиаторов + совок и метла", qty: "1 набор", price: 2000, note: "Первичный сбор мусора, узкие щели, направляющие", bought: false },
+
+        { id: "e12", category: "Расходники", name: "Микрофибра 4 цветов (синий/жёлтый/красный/зелёный) + безворсовые", qty: "45–50 шт.", price: 4500, note: "Цветовая кодировка по зонам: стёкла, мебель, санузел, кухня", bought: false },
+        { id: "e13", category: "Расходники", name: "Меламиновые губки + белые мягкие пады (без абразива)", qty: "40 шт. + пады", price: 1500, note: "Белые пады не царапают глянец и сантехнику", bought: false },
+        { id: "e14", category: "Расходники", name: "Химостойкие пульверизаторы (триггеры 0.5–0.75 л)", qty: "8 шт.", price: 1600, note: "Обязательно подписывать каждую бутылку", bought: false },
+        { id: "e15", category: "Расходники", name: "Перчатки нитриловые, респираторы FFP2, бахилы, плотные мешки 120–160 л", qty: "Запас на 10 объектов", price: 3000, note: "СИЗ и вынос строительного мусора", bought: false },
+        { id: "e16", category: "Расходники", name: "Пластиковые боксы с крышкой / сумки для перевозки", qty: "3 шт.", price: 2500, note: "Чистый багажник без протечек химии", bought: false },
+
+        { id: "e17", category: "Профхимия", name: "Кислотное средство после строительства (цемент, затирка)", qty: "5 л", price: 2200, note: "Pro-Brite / Grass / Kiehl — не лить на чёрную сантехнику и мрамор!", bought: false },
+        { id: "e18", category: "Профхимия", name: "Спецсредство для удаления эпоксидной затирки", qty: "1 л", price: 1800, note: "Обычная кислота эпоксидку не берёт", bought: false },
+        { id: "e19", category: "Профхимия", name: "Щелочной обезжириватель / нейтрализатор кислоты", qty: "5 л", price: 1800, note: "Сильные загрязнения + нейтрализация после кислотной промывки", bought: false },
+        { id: "e20", category: "Профхимия", name: "Нейтральное средство для деликатных поверхностей", qty: "5 л", price: 1800, note: "Паркет, ламинат, хром, чёрная матовая сантехника, камень", bought: false },
+        { id: "e21", category: "Профхимия", name: "Антискотч / удалитель клея, краски и монтажной пены", qty: "3 флакона", price: 2100, note: "Pro-Brite Solv-EX или аналоги", bought: false },
+        { id: "e22", category: "Профхимия", name: "Профессиональное средство для стёкол и зеркал", qty: "5 л", price: 1400, note: "Быстрое высыхание без разводов", bought: false }
+      ];
+
+      let eqList = loadEq();
+      let eqFilter = "all";
+
+      function loadEq() {
+        try {
+          const raw = localStorage.getItem(EQ_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(EQ_SEED));
+      }
+
+      function saveEq() {
+        localStorage.setItem(EQ_KEY, JSON.stringify(eqList));
+      }
+
+      function fmtRub(n) {
+        return new Intl.NumberFormat("ru-RU").format(Math.round(n || 0)) + " ₽";
+      }
+
+      function renderEquipment() {
+        const total = eqList.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const bought = eqList.filter((i) => i.bought).reduce((s, i) => s + (Number(i.price) || 0), 0);
+        document.getElementById("eq-total-sum").textContent = fmtRub(total);
+        document.getElementById("eq-bought-sum").textContent = fmtRub(bought);
+        document.getElementById("eq-left-sum").textContent = fmtRub(total - bought);
+
+        const visible = eqFilter === "all" ? eqList : eqList.filter((i) => i.category === eqFilter);
+        const root = document.getElementById("eq-list-root");
+        if (!root) return;
+
+        if (visible.length === 0) {
+          root.innerHTML = `<div style="text-align:center;padding:20px;color:var(--ink-muted);font-size:0.88rem;">В этой категории пока нет позиций.</div>`;
+          return;
+        }
+
+        root.innerHTML = visible
+          .map(
+            (item) => `
+          <div class="eq-row ${item.bought ? "is-bought" : ""}">
+            <input type="checkbox" data-eq-toggle="${item.id}" ${item.bought ? "checked" : ""} />
+            <div class="eq-main">
+              <div class="eq-title">${item.name}</div>
+              <div class="eq-meta">
+                <span class="eq-cat">${item.category}</span>
+                <span><strong>${item.qty}</strong></span>
+                ${item.note ? `<span>· ${item.note}</span>` : ""}
+              </div>
+            </div>
+            <div class="eq-right">
+              <input type="number" class="eq-price-input" data-eq-price="${item.id}" value="${item.price}" min="0" step="100" aria-label="Цена в рублях" />
+              <span style="font-size:0.8rem;color:var(--ink-muted);">₽</span>
+              <button type="button" class="task-del" data-eq-del="${item.id}" title="Удалить позицию">×</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        root.querySelectorAll("[data-eq-toggle]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === cb.dataset.eqToggle);
+            if (it) it.bought = cb.checked;
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-price]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === inp.dataset.eqPrice);
+            if (it) it.price = Math.max(0, Number(inp.value) || 0);
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            eqList = eqList.filter((x) => x.id !== btn.dataset.eqDel);
+            saveEq();
+            renderEquipment();
+          });
+        });
+      }
+
+      document.querySelectorAll("[data-eq-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          eqFilter = btn.dataset.eqFilter;
+          document.querySelectorAll("[data-eq-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderEquipment();
+        });
+      });
+
+      document.getElementById("eq-reset-btn")?.addEventListener("click", () => {
+        eqList = JSON.parse(JSON.stringify(EQ_SEED));
+        saveEq();
+        renderEquipment();
+      });
+
+      document.getElementById("eq-add-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        eqList.push({
+          id: "eq_" + Date.now(),
+          category: fd.get("category").toString(),
+          name: fd.get("name").toString().trim(),
+          qty: fd.get("qty").toString().trim(),
+          price: Math.max(0, Number(fd.get("price")) || 0),
+          note: fd.get("note").toString().trim(),
+          bought: false
+        });
+        saveEq();
+        e.target.reset();
+        renderEquipment();
+      });
+
       render();
       renderCompetitors();
       renderGuide();
+      renderEquipment();
       });
 
       document.getElementById("add-task-form").addEventListener("submit", (e) => {
@@ -1984,9 +2707,156 @@
         });
       }
 
+      // --- Equipment Purchase Checklist ---
+      const EQ_KEY = "chistovaya_equipment_list_v1";
+      const EQ_SEED = [
+        { id: "e1", category: "Техника", name: "Строительный пылесос (Kärcher NT 30/1 / WD 6 P / Bosch GAS)", qty: "1 шт.", price: 35000, note: "Для мелкодисперсной строительной пыли и сбора воды", bought: false },
+        { id: "e2", category: "Техника", name: "Флисовые мешки + запасной фильтр к пылесосу", qty: "15 мешков + 1 фильтр", price: 4500, note: "Бумажные рвутся, без мешка фильтр забивается за 20 мин", bought: false },
+        { id: "e3", category: "Техника", name: "Парогенератор (Kärcher SC 4 / SC 5)", qty: "1 шт.", price: 24000, note: "Швы плитки, рельсы шкафов, радиаторы, снятие наклеек", bought: false },
+        { id: "e4", category: "Техника", name: "Стремянка алюминиевая (5–6 ступеней)", qty: "1–2 шт.", price: 5500, note: "Высокие окна, потолки, верхние шкафы", bought: false },
+        { id: "e5", category: "Техника", name: "Удлинитель (10–15 м) + переносной LED-фонарь", qty: "1 + 2 шт.", price: 4000, note: "В новостройках часто нет люстр и всего 1 розетка", bought: false },
+
+        { id: "e6", category: "Инвентарь", name: "Швабры с флаундером 40 см + сменные мопы", qty: "2 швабры + 8 мопов", price: 5000, note: "Отдельные мопы на грязную и финишную промывку", bought: false },
+        { id: "e7", category: "Инвентарь", name: "Вёдра (10–15 л, с мерной шкалой)", qty: "3 шт.", price: 2200, note: "2 под полы + 1 под окна и разведение химии", bought: false },
+        { id: "e8", category: "Инвентарь", name: "Комплекты для мойки окон (шубка + сгоны 35 и 25 см)", qty: "2 комплекта", price: 5000, note: "Чтобы 2 клинера мыли окна параллельно", bought: false },
+        { id: "e9", category: "Инвентарь", name: "Телескопическая штанга (2–3 м)", qty: "1 шт.", price: 2000, note: "Панорамные окна, высокие стены и потолки", bought: false },
+        { id: "e10", category: "Инвентарь", name: "Скребки для стекла + запасные лезвия", qty: "3 скребка + 100 лезвий", price: 2000, note: "Новое лезвие на каждое окно, строго по мокрому!", bought: false },
+        { id: "e11", category: "Инвентарь", name: "Щётки для швов/радиаторов + совок и метла", qty: "1 набор", price: 2000, note: "Первичный сбор мусора, узкие щели, направляющие", bought: false },
+
+        { id: "e12", category: "Расходники", name: "Микрофибра 4 цветов (синий/жёлтый/красный/зелёный) + безворсовые", qty: "45–50 шт.", price: 4500, note: "Цветовая кодировка по зонам: стёкла, мебель, санузел, кухня", bought: false },
+        { id: "e13", category: "Расходники", name: "Меламиновые губки + белые мягкие пады (без абразива)", qty: "40 шт. + пады", price: 1500, note: "Белые пады не царапают глянец и сантехнику", bought: false },
+        { id: "e14", category: "Расходники", name: "Химостойкие пульверизаторы (триггеры 0.5–0.75 л)", qty: "8 шт.", price: 1600, note: "Обязательно подписывать каждую бутылку", bought: false },
+        { id: "e15", category: "Расходники", name: "Перчатки нитриловые, респираторы FFP2, бахилы, плотные мешки 120–160 л", qty: "Запас на 10 объектов", price: 3000, note: "СИЗ и вынос строительного мусора", bought: false },
+        { id: "e16", category: "Расходники", name: "Пластиковые боксы с крышкой / сумки для перевозки", qty: "3 шт.", price: 2500, note: "Чистый багажник без протечек химии", bought: false },
+
+        { id: "e17", category: "Профхимия", name: "Кислотное средство после строительства (цемент, затирка)", qty: "5 л", price: 2200, note: "Pro-Brite / Grass / Kiehl — не лить на чёрную сантехнику и мрамор!", bought: false },
+        { id: "e18", category: "Профхимия", name: "Спецсредство для удаления эпоксидной затирки", qty: "1 л", price: 1800, note: "Обычная кислота эпоксидку не берёт", bought: false },
+        { id: "e19", category: "Профхимия", name: "Щелочной обезжириватель / нейтрализатор кислоты", qty: "5 л", price: 1800, note: "Сильные загрязнения + нейтрализация после кислотной промывки", bought: false },
+        { id: "e20", category: "Профхимия", name: "Нейтральное средство для деликатных поверхностей", qty: "5 л", price: 1800, note: "Паркет, ламинат, хром, чёрная матовая сантехника, камень", bought: false },
+        { id: "e21", category: "Профхимия", name: "Антискотч / удалитель клея, краски и монтажной пены", qty: "3 флакона", price: 2100, note: "Pro-Brite Solv-EX или аналоги", bought: false },
+        { id: "e22", category: "Профхимия", name: "Профессиональное средство для стёкол и зеркал", qty: "5 л", price: 1400, note: "Быстрое высыхание без разводов", bought: false }
+      ];
+
+      let eqList = loadEq();
+      let eqFilter = "all";
+
+      function loadEq() {
+        try {
+          const raw = localStorage.getItem(EQ_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(EQ_SEED));
+      }
+
+      function saveEq() {
+        localStorage.setItem(EQ_KEY, JSON.stringify(eqList));
+      }
+
+      function fmtRub(n) {
+        return new Intl.NumberFormat("ru-RU").format(Math.round(n || 0)) + " ₽";
+      }
+
+      function renderEquipment() {
+        const total = eqList.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const bought = eqList.filter((i) => i.bought).reduce((s, i) => s + (Number(i.price) || 0), 0);
+        document.getElementById("eq-total-sum").textContent = fmtRub(total);
+        document.getElementById("eq-bought-sum").textContent = fmtRub(bought);
+        document.getElementById("eq-left-sum").textContent = fmtRub(total - bought);
+
+        const visible = eqFilter === "all" ? eqList : eqList.filter((i) => i.category === eqFilter);
+        const root = document.getElementById("eq-list-root");
+        if (!root) return;
+
+        if (visible.length === 0) {
+          root.innerHTML = `<div style="text-align:center;padding:20px;color:var(--ink-muted);font-size:0.88rem;">В этой категории пока нет позиций.</div>`;
+          return;
+        }
+
+        root.innerHTML = visible
+          .map(
+            (item) => `
+          <div class="eq-row ${item.bought ? "is-bought" : ""}">
+            <input type="checkbox" data-eq-toggle="${item.id}" ${item.bought ? "checked" : ""} />
+            <div class="eq-main">
+              <div class="eq-title">${item.name}</div>
+              <div class="eq-meta">
+                <span class="eq-cat">${item.category}</span>
+                <span><strong>${item.qty}</strong></span>
+                ${item.note ? `<span>· ${item.note}</span>` : ""}
+              </div>
+            </div>
+            <div class="eq-right">
+              <input type="number" class="eq-price-input" data-eq-price="${item.id}" value="${item.price}" min="0" step="100" aria-label="Цена в рублях" />
+              <span style="font-size:0.8rem;color:var(--ink-muted);">₽</span>
+              <button type="button" class="task-del" data-eq-del="${item.id}" title="Удалить позицию">×</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        root.querySelectorAll("[data-eq-toggle]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === cb.dataset.eqToggle);
+            if (it) it.bought = cb.checked;
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-price]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === inp.dataset.eqPrice);
+            if (it) it.price = Math.max(0, Number(inp.value) || 0);
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            eqList = eqList.filter((x) => x.id !== btn.dataset.eqDel);
+            saveEq();
+            renderEquipment();
+          });
+        });
+      }
+
+      document.querySelectorAll("[data-eq-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          eqFilter = btn.dataset.eqFilter;
+          document.querySelectorAll("[data-eq-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderEquipment();
+        });
+      });
+
+      document.getElementById("eq-reset-btn")?.addEventListener("click", () => {
+        eqList = JSON.parse(JSON.stringify(EQ_SEED));
+        saveEq();
+        renderEquipment();
+      });
+
+      document.getElementById("eq-add-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        eqList.push({
+          id: "eq_" + Date.now(),
+          category: fd.get("category").toString(),
+          name: fd.get("name").toString().trim(),
+          qty: fd.get("qty").toString().trim(),
+          price: Math.max(0, Number(fd.get("price")) || 0),
+          note: fd.get("note").toString().trim(),
+          bought: false
+        });
+        saveEq();
+        e.target.reset();
+        renderEquipment();
+      });
+
       render();
       renderCompetitors();
       renderGuide();
+      renderEquipment();
       });
 
       const COMPETITORS = [
@@ -2186,9 +3056,156 @@
         });
       }
 
+      // --- Equipment Purchase Checklist ---
+      const EQ_KEY = "chistovaya_equipment_list_v1";
+      const EQ_SEED = [
+        { id: "e1", category: "Техника", name: "Строительный пылесос (Kärcher NT 30/1 / WD 6 P / Bosch GAS)", qty: "1 шт.", price: 35000, note: "Для мелкодисперсной строительной пыли и сбора воды", bought: false },
+        { id: "e2", category: "Техника", name: "Флисовые мешки + запасной фильтр к пылесосу", qty: "15 мешков + 1 фильтр", price: 4500, note: "Бумажные рвутся, без мешка фильтр забивается за 20 мин", bought: false },
+        { id: "e3", category: "Техника", name: "Парогенератор (Kärcher SC 4 / SC 5)", qty: "1 шт.", price: 24000, note: "Швы плитки, рельсы шкафов, радиаторы, снятие наклеек", bought: false },
+        { id: "e4", category: "Техника", name: "Стремянка алюминиевая (5–6 ступеней)", qty: "1–2 шт.", price: 5500, note: "Высокие окна, потолки, верхние шкафы", bought: false },
+        { id: "e5", category: "Техника", name: "Удлинитель (10–15 м) + переносной LED-фонарь", qty: "1 + 2 шт.", price: 4000, note: "В новостройках часто нет люстр и всего 1 розетка", bought: false },
+
+        { id: "e6", category: "Инвентарь", name: "Швабры с флаундером 40 см + сменные мопы", qty: "2 швабры + 8 мопов", price: 5000, note: "Отдельные мопы на грязную и финишную промывку", bought: false },
+        { id: "e7", category: "Инвентарь", name: "Вёдра (10–15 л, с мерной шкалой)", qty: "3 шт.", price: 2200, note: "2 под полы + 1 под окна и разведение химии", bought: false },
+        { id: "e8", category: "Инвентарь", name: "Комплекты для мойки окон (шубка + сгоны 35 и 25 см)", qty: "2 комплекта", price: 5000, note: "Чтобы 2 клинера мыли окна параллельно", bought: false },
+        { id: "e9", category: "Инвентарь", name: "Телескопическая штанга (2–3 м)", qty: "1 шт.", price: 2000, note: "Панорамные окна, высокие стены и потолки", bought: false },
+        { id: "e10", category: "Инвентарь", name: "Скребки для стекла + запасные лезвия", qty: "3 скребка + 100 лезвий", price: 2000, note: "Новое лезвие на каждое окно, строго по мокрому!", bought: false },
+        { id: "e11", category: "Инвентарь", name: "Щётки для швов/радиаторов + совок и метла", qty: "1 набор", price: 2000, note: "Первичный сбор мусора, узкие щели, направляющие", bought: false },
+
+        { id: "e12", category: "Расходники", name: "Микрофибра 4 цветов (синий/жёлтый/красный/зелёный) + безворсовые", qty: "45–50 шт.", price: 4500, note: "Цветовая кодировка по зонам: стёкла, мебель, санузел, кухня", bought: false },
+        { id: "e13", category: "Расходники", name: "Меламиновые губки + белые мягкие пады (без абразива)", qty: "40 шт. + пады", price: 1500, note: "Белые пады не царапают глянец и сантехнику", bought: false },
+        { id: "e14", category: "Расходники", name: "Химостойкие пульверизаторы (триггеры 0.5–0.75 л)", qty: "8 шт.", price: 1600, note: "Обязательно подписывать каждую бутылку", bought: false },
+        { id: "e15", category: "Расходники", name: "Перчатки нитриловые, респираторы FFP2, бахилы, плотные мешки 120–160 л", qty: "Запас на 10 объектов", price: 3000, note: "СИЗ и вынос строительного мусора", bought: false },
+        { id: "e16", category: "Расходники", name: "Пластиковые боксы с крышкой / сумки для перевозки", qty: "3 шт.", price: 2500, note: "Чистый багажник без протечек химии", bought: false },
+
+        { id: "e17", category: "Профхимия", name: "Кислотное средство после строительства (цемент, затирка)", qty: "5 л", price: 2200, note: "Pro-Brite / Grass / Kiehl — не лить на чёрную сантехнику и мрамор!", bought: false },
+        { id: "e18", category: "Профхимия", name: "Спецсредство для удаления эпоксидной затирки", qty: "1 л", price: 1800, note: "Обычная кислота эпоксидку не берёт", bought: false },
+        { id: "e19", category: "Профхимия", name: "Щелочной обезжириватель / нейтрализатор кислоты", qty: "5 л", price: 1800, note: "Сильные загрязнения + нейтрализация после кислотной промывки", bought: false },
+        { id: "e20", category: "Профхимия", name: "Нейтральное средство для деликатных поверхностей", qty: "5 л", price: 1800, note: "Паркет, ламинат, хром, чёрная матовая сантехника, камень", bought: false },
+        { id: "e21", category: "Профхимия", name: "Антискотч / удалитель клея, краски и монтажной пены", qty: "3 флакона", price: 2100, note: "Pro-Brite Solv-EX или аналоги", bought: false },
+        { id: "e22", category: "Профхимия", name: "Профессиональное средство для стёкол и зеркал", qty: "5 л", price: 1400, note: "Быстрое высыхание без разводов", bought: false }
+      ];
+
+      let eqList = loadEq();
+      let eqFilter = "all";
+
+      function loadEq() {
+        try {
+          const raw = localStorage.getItem(EQ_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(EQ_SEED));
+      }
+
+      function saveEq() {
+        localStorage.setItem(EQ_KEY, JSON.stringify(eqList));
+      }
+
+      function fmtRub(n) {
+        return new Intl.NumberFormat("ru-RU").format(Math.round(n || 0)) + " ₽";
+      }
+
+      function renderEquipment() {
+        const total = eqList.reduce((s, i) => s + (Number(i.price) || 0), 0);
+        const bought = eqList.filter((i) => i.bought).reduce((s, i) => s + (Number(i.price) || 0), 0);
+        document.getElementById("eq-total-sum").textContent = fmtRub(total);
+        document.getElementById("eq-bought-sum").textContent = fmtRub(bought);
+        document.getElementById("eq-left-sum").textContent = fmtRub(total - bought);
+
+        const visible = eqFilter === "all" ? eqList : eqList.filter((i) => i.category === eqFilter);
+        const root = document.getElementById("eq-list-root");
+        if (!root) return;
+
+        if (visible.length === 0) {
+          root.innerHTML = `<div style="text-align:center;padding:20px;color:var(--ink-muted);font-size:0.88rem;">В этой категории пока нет позиций.</div>`;
+          return;
+        }
+
+        root.innerHTML = visible
+          .map(
+            (item) => `
+          <div class="eq-row ${item.bought ? "is-bought" : ""}">
+            <input type="checkbox" data-eq-toggle="${item.id}" ${item.bought ? "checked" : ""} />
+            <div class="eq-main">
+              <div class="eq-title">${item.name}</div>
+              <div class="eq-meta">
+                <span class="eq-cat">${item.category}</span>
+                <span><strong>${item.qty}</strong></span>
+                ${item.note ? `<span>· ${item.note}</span>` : ""}
+              </div>
+            </div>
+            <div class="eq-right">
+              <input type="number" class="eq-price-input" data-eq-price="${item.id}" value="${item.price}" min="0" step="100" aria-label="Цена в рублях" />
+              <span style="font-size:0.8rem;color:var(--ink-muted);">₽</span>
+              <button type="button" class="task-del" data-eq-del="${item.id}" title="Удалить позицию">×</button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        root.querySelectorAll("[data-eq-toggle]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === cb.dataset.eqToggle);
+            if (it) it.bought = cb.checked;
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-price]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const it = eqList.find((x) => x.id === inp.dataset.eqPrice);
+            if (it) it.price = Math.max(0, Number(inp.value) || 0);
+            saveEq();
+            renderEquipment();
+          });
+        });
+
+        root.querySelectorAll("[data-eq-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            eqList = eqList.filter((x) => x.id !== btn.dataset.eqDel);
+            saveEq();
+            renderEquipment();
+          });
+        });
+      }
+
+      document.querySelectorAll("[data-eq-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          eqFilter = btn.dataset.eqFilter;
+          document.querySelectorAll("[data-eq-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          renderEquipment();
+        });
+      });
+
+      document.getElementById("eq-reset-btn")?.addEventListener("click", () => {
+        eqList = JSON.parse(JSON.stringify(EQ_SEED));
+        saveEq();
+        renderEquipment();
+      });
+
+      document.getElementById("eq-add-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        eqList.push({
+          id: "eq_" + Date.now(),
+          category: fd.get("category").toString(),
+          name: fd.get("name").toString().trim(),
+          qty: fd.get("qty").toString().trim(),
+          price: Math.max(0, Number(fd.get("price")) || 0),
+          note: fd.get("note").toString().trim(),
+          bought: false
+        });
+        saveEq();
+        e.target.reset();
+        renderEquipment();
+      });
+
       render();
       renderCompetitors();
       renderGuide();
+      renderEquipment();
     })();
   </script>
 </body>
