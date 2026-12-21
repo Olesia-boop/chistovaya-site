@@ -397,6 +397,7 @@
       items = [
         { id: "feed", label: "Доступные", icon: "✨", badge: 0 },
         { id: "myshifts", label: "Мои смены", icon: "🗓", badge: 0 },
+        { id: "chem", label: "Химия", icon: "🧪", badge: 0 },
         { id: "income", label: "Профиль", icon: "💰", badge: 0 }
       ];
     } else {
@@ -907,6 +908,71 @@
       .join("");
 
     return `<div class="section-header"><h1>Мои смены (${mine.length})</h1></div>${html}`;
+  }
+
+  const CHEM_GUIDE = [
+    { surface: "Чёрная, золотая и цветная матовая сантехника", ok: "Только нейтральные средства (pH 7) + мягкая микрофибра.", ban: "Кислоты, хлор, щёлочи, абразивы и меламиновые губки — слезает покрытие!" },
+    { surface: "Натуральный камень (мрамор, травертин, оникс, тераццо)", ok: "Только нейтральные (pH 7) и спецсредства для натурального камня.", ban: "ЛЮБЫЕ КИСЛОТЫ (даже слабые!) — мгновенно сжигают полировку, остаются белые пятна." },
+    { surface: "Керамогранит и обычная керамическая плитка", ok: "Кислотные (от затирки/цемента), щелочные, нейтральные, антиэпоксид.", ban: "Лить кислоту на СУХИЕ швы (разъест затирку!). Металлические щётки на глянец." },
+    { surface: "Хром и алюминий (смесители, порожки, профили)", ok: "Нейтральные и мягкие средства без соляной/сильных кислот.", ban: "Сильные кислоты и хлор — хром чернеет за 30 секунд; щёлочь и кислота едят алюминий." },
+    { surface: "Акриловые ванны и душевые поддоны", ok: "Нейтральные или спецсредства «для акрила», мягкие губки.", ban: "Растворители, ацетон, сильные кислоты, абразивные порошки, жёсткие губки." },
+    { surface: "Стёкла, зеркала и душевые перегородки", ok: "Стеклоочиститель, мыльный раствор, скребок строго по мокрому новым лезвием.", ban: "Скрести насухую или старым лезвием. Лить кислоту на край зеркала (чернеет амальгама)." },
+    { surface: "Оконные рамы ПВХ и цветная ламинация", ok: "Нейтральные, слабый мыльный раствор, щадящий антискотч (только после теста).", ban: "Ацетон, 646-й растворитель, жёсткие спирты и меламинка на цветных рамах." },
+    { surface: "Паркет, инженерная доска, ламинат", ok: "Только нейтральные средства, хорошо отжатый моп/микрофибра.", ban: "Обилие воды, парогенератор (вздуются стыки!), кислоты и сильные щёлочи." },
+    { surface: "Кварцвинил (SPC / LVT)", ok: "Нейтральные средства, стройпылесос, влажная уборка.", ban: "Растворители/ацетон, абразивы, парогенератор на максимуме." },
+    { surface: "Крашеные стены, обои, МДФ / эмаль / софт-тач фасады", ok: "Сухое обеспыливание, слабо-влажная микрофибра с нейтральным средством.", ban: "Меламиновая губка (полирует блестящее пятно на матовой поверхности!), спирты, щёлочи." }
+  ];
+
+  let chemQuery = "";
+
+  // --- CLEANER: CHEMISTRY GUIDE ---
+  function renderCleanerChem() {
+    const q = chemQuery.trim().toLowerCase();
+    const list = q
+      ? CHEM_GUIDE.filter(
+          (i) =>
+            i.surface.toLowerCase().includes(q) ||
+            i.ok.toLowerCase().includes(q) ||
+            i.ban.toLowerCase().includes(q)
+        )
+      : CHEM_GUIDE;
+
+    const cardsHtml =
+      list.length === 0
+        ? `<div class="empty-state">Ничего не найдено по запросу «${chemQuery}».</div>`
+        : list
+            .map(
+              (item) => `
+          <article class="card" style="padding: 14px;">
+            <h3 class="card__title" style="margin-bottom: 8px;">${item.surface}</h3>
+            <div style="font-size: 0.83rem; color: #166534; background: #dcfce7; padding: 8px 10px; border-radius: 9px; margin-bottom: 6px;">
+              <strong>✅ МОЖНО:</strong> ${item.ok}
+            </div>
+            <div style="font-size: 0.83rem; color: #991b1b; background: #fee2e2; padding: 8px 10px; border-radius: 9px;">
+              <strong>❌ НЕЛЬЗЯ:</strong> ${item.ban}
+            </div>
+          </article>
+        `
+            )
+            .join("");
+
+    return `
+      <div class="section-header"><h1>Шпаргалка по химии</h1></div>
+      <div style="margin-bottom: 12px;">
+        <input type="search" id="chem-search-input" class="input" value="${chemQuery}" placeholder="🔍 Поиск: мрамор, чёрная, хром, ламинат..." />
+      </div>
+
+      <div class="note-box" style="margin-bottom: 14px;">
+        <strong>5 железных «ТАБУ» Чистовой:</strong><br/>
+        1. Швы плитки сначала смочи водой, потом кислота.<br/>
+        2. После кислоты — обязательно промыть водой/щёлочью.<br/>
+        3. Тест 1 см² в незаметном месте перед сильным средством.<br/>
+        4. Никогда не смешивать кислоту и хлор!<br/>
+        5. Только белые пады и новое лезвие по мокрому стеклу.
+      </div>
+
+      ${cardsHtml}
+    `;
   }
 
   // --- CLEANER: PROFILE + SUPPLY ALERT ---
@@ -1561,6 +1627,17 @@
       });
     });
 
+    document.getElementById("chem-search-input")?.addEventListener("input", (e) => {
+      chemQuery = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const inp = document.getElementById("chem-search-input");
+      if (inp) {
+        inp.focus();
+        inp.setSelectionRange(pos, pos);
+      }
+    });
+
     // Cleaner actions
     document.querySelectorAll("[data-apply]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1615,6 +1692,7 @@
     } else if (currentRole === "cleaner") {
       if (currentTab === "feed") root.innerHTML = renderCleanerFeed();
       else if (currentTab === "myshifts") root.innerHTML = renderCleanerMyShifts();
+      else if (currentTab === "chem") root.innerHTML = renderCleanerChem();
       else root.innerHTML = renderCleanerIncome();
     } else {
       if (currentTab === "p-objects") root.innerHTML = renderPartnerObjects();

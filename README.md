@@ -13,6 +13,7 @@
 - [01 — Пошаговый план запуска в Казани](docs/01-launch-plan.md)
 - [02 — Стратегия по сайту, приложению и неймингу](docs/02-site-and-app-strategy.md)
 - [03 — Сравнительный анализ цен 35 конкурентов в Казани](docs/03-kazan-competitors-prices.md)
+- [04 — Инструкция по профхимии для клинеров (Можно / Нельзя)](docs/04-chemistry-guide.md)
 - [Таблица цен конкурентов для Excel (CSV)](docs/kazan_competitors_prices.csv)
 
 ## Быстрая настройка сайта (`config.js`)
