@@ -765,6 +765,10 @@
       <div class="card">
         <h3 class="card__title" style="margin-bottom: 10px;">Сигналы по химии и расходникам</h3>
         ${alertsHtml}
+        <form id="manager-alert-form" style="display:flex;gap:8px;margin-top:12px;">
+          <input type="text" name="text" class="input" style="padding:8px 11px;font-size:0.84rem;" placeholder="Что докупить? (лезвия, мешки, химия...)" required />
+          <button type="submit" class="btn btn--primary btn--sm" style="flex-shrink:0;">+ Добавить</button>
+        </form>
       </div>
 
       <div class="card">
@@ -1578,6 +1582,24 @@
         showToast("Сигнал закрыт");
         render();
       });
+    });
+
+    document.getElementById("manager-alert-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const text = fd.get("text").toString().trim();
+      if (!text) return;
+      const now = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      db.supplyAlerts.unshift({
+        id: "a" + Date.now(),
+        text,
+        from: "Руководитель",
+        time: `Сегодня, ${now}`
+      });
+      saveData();
+      e.target.reset();
+      showToast("Добавлено в сигналы на закупку!");
+      render();
     });
 
     document.getElementById("cleaner-alert-form")?.addEventListener("submit", (e) => {
