@@ -495,9 +495,10 @@
     return `
       <div class="section-header">
         <h1>Заявки (${db.leads.length})</h1>
+        <button type="button" class="btn btn--primary btn--sm" id="open-manual-lead-modal">+ Новая заявка</button>
       </div>
       <p style="margin: 0 0 14px; font-size: 0.83rem; color: var(--ink-muted);">
-        Сюда падают заявки с сайта «Чистовой» и объекты, переданные партнёрами (прорабами и дизайнерами).
+        Сюда падают заявки с сайта, от партнёров и заявки, заведённые вами вручную (телефон, Авито, очно).
       </p>
       ${html}
     `;
@@ -1493,6 +1494,9 @@
   }
 
   function bindDynamicEvents() {
+    document.getElementById("open-manual-lead-modal")?.addEventListener("click", () => {
+      document.getElementById("manual-lead-modal").classList.add("is-open");
+    });
     document.getElementById("open-order-modal")?.addEventListener("click", () => openOrderModalFromLead(null));
     document.getElementById("open-cleaner-modal")?.addEventListener("click", () => {
       document.getElementById("cleaner-modal").classList.add("is-open");
@@ -1804,6 +1808,39 @@
       e.target.reset();
       document.getElementById("cleaner-modal").classList.remove("is-open");
       showToast("Клинер добавлен в базу");
+      render();
+    });
+
+    // Submit Manual Lead (Phone / In-person / Avito)
+    document.getElementById("manual-lead-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const area = Number(fd.get("area")) || 65;
+      const type = fd.get("type").toString();
+      const customPrice = Number(fd.get("suggestedPrice")) || 0;
+      const baseRate = type === "Коттедж" ? 195 : type === "Коммерция" ? 155 : 185;
+      const suggestedPrice = customPrice > 0 ? customPrice : Math.max(6500, Math.round((area * baseRate) / 500) * 500);
+      const now = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+
+      db.leads.unshift({
+        id: "ml" + Date.now(),
+        createdAt: `Сегодня, ${now}`,
+        source: fd.get("source").toString(),
+        partnerId: null,
+        name: fd.get("name").toString().trim(),
+        phone: fd.get("phone").toString().trim(),
+        type,
+        area,
+        estimate: customPrice > 0 ? formatMoney(customPrice) : `~${formatMoney(suggestedPrice)}`,
+        suggestedPrice,
+        comment: fd.get("comment").toString().trim(),
+        status: "new"
+      });
+
+      saveData();
+      e.target.reset();
+      document.getElementById("manual-lead-modal").classList.remove("is-open");
+      showToast("Заявка добавлена вручную!");
       render();
     });
 

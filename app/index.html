@@ -158,6 +158,60 @@
     <div class="sheet" id="report-sheet-body"></div>
   </div>
 
+  <!-- Manual Lead Modal (Manager: Phone / In-person / Avito) -->
+  <div class="modal-backdrop" id="manual-lead-modal">
+    <div class="sheet">
+      <div class="sheet__head">
+        <h2>Новая заявка вручную</h2>
+        <button type="button" class="sheet__close" data-close-sheet>×</button>
+      </div>
+      <form class="form-grid" id="manual-lead-form">
+        <div class="field-group">
+          <label>Имя клиента</label>
+          <input type="text" name="name" class="input" placeholder="Например: Дмитрий" required />
+        </div>
+        <div class="field-group">
+          <label>Телефон клиента</label>
+          <input type="tel" name="phone" class="input" placeholder="+7 (917) 000-00-00" required />
+        </div>
+        <div class="field-group">
+          <label>Откуда обратился</label>
+          <select name="source" class="input">
+            <option value="Звонок по телефону">Звонок по телефону</option>
+            <option value="Лично / очно">Лично / очно</option>
+            <option value="Авито">Авито</option>
+            <option value="2ГИС / Яндекс Карты">2ГИС / Яндекс Карты</option>
+            <option value="Telegram / WhatsApp">Telegram / WhatsApp</option>
+            <option value="Рекомендация">Рекомендация</option>
+          </select>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label>Тип объекта</label>
+            <select name="type" class="input">
+              <option value="Квартира">Квартира</option>
+              <option value="Коттедж">Коттедж</option>
+              <option value="Коммерция">Коммерция</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Площадь (м²)</label>
+            <input type="number" name="area" class="input" value="65" min="15" max="1000" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Ориентировочная сумма, ₽ (необязательно)</label>
+          <input type="number" name="suggestedPrice" class="input" placeholder="Посчитаем автоматически, если оставить пустым" min="0" step="100" />
+        </div>
+        <div class="field-group">
+          <label>Комментарий / ЖК / когда удобно оценить</label>
+          <textarea name="comment" rows="2" class="input" placeholder="Например: ЖК Весна, 4 окна, хочет выезд на оценку завтра в 15:00"></textarea>
+        </div>
+        <button type="submit" class="btn btn--primary btn--full">Сохранить заявку</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Partner Transfer Lead Modal -->
   <div class="modal-backdrop" id="partner-lead-modal">
     <div class="sheet">
